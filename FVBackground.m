@@ -151,7 +151,8 @@ FVDefaultsDomainOnDisk (NSString *name)
 }
 
 /* It stopped without being asked: start it again, unless it keeps
-   stopping. Then the module is the likely cause: Black, once. */
+   stopping. Then the module is the likely cause: Solid Color, once
+   (it draws one colour and nothing else). */
 - (void)backgroundDidStop:(NSNotification *)note
 {
   [[NSNotificationCenter defaultCenter] removeObserver:self name:nil object:task];
@@ -165,13 +166,13 @@ FVDefaultsDomainOnDisk (NSString *name)
   NSLog (@"Workspace: the desktop background stopped (status %d)", [task terminationStatus]);
   if ([exits count] >= FVBackgroundMaxExits)
     {
-      if ([[[self class] settingForKey:@"currentModule"] isEqual:@"Black"])
+      if ([[[self class] settingForKey:@"currentModule"] isEqual:@"SolidColor"])
         {
           NSLog (@"Workspace: the desktop background keeps stopping; leaving it off");
           return;
         }
-      NSLog (@"Workspace: the desktop background keeps stopping; switching to Black");
-      [[self class] setSetting:@"Black" forKey:@"currentModule"];
+      NSLog (@"Workspace: the desktop background keeps stopping; switching to Solid Color");
+      [[self class] setSetting:@"SolidColor" forKey:@"currentModule"];
       [exits removeAllObjects];
     }
   [self performSelector:@selector (start) withObject:nil afterDelay:1.0];

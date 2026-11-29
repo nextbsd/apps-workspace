@@ -19,6 +19,135 @@
 
 #import "FVBackgroundSettings.h"
 #import "FVBackground.h"
+#import "FVDesktopSettings.h"
+
+/* Solid Color's colours, by appearance. The names are what the module
+   keeps (SolidColorDark, SolidColorLight) and what it draws: keep them in
+   step with libs-innerspace's SolidColor.bproj/SolidColorView.m. */
+typedef struct { const char *name; unsigned rgb; } FVSolidColor;
+static const FVSolidColor FVDarkColors[] = {
+  { "NeXT slate", 0x2b3440 }, { "Midnight blue", 0x14233a }, { "Deep teal", 0x0c2f38 },
+  { "Plum", 0x2a1734 },       { "Forest", 0x13291f },        { "Black", 0x000000 },
+};
+static const FVSolidColor FVLightColors[] = {
+  { "Gershwin grey", 0x5f6770 }, { "Steel", 0x7a8591 },
+  { "Soft blue", 0x6f8aa6 },     { "Sand", 0xa59c8c },
+};
+#define FV_COUNT(a) (sizeof (a) / sizeof ((a)[0]))
+static NSString *const FVSolidColorModule = @"SolidColor";
+
+static NSColor *
+FVColorFromRGB (unsigned rgb)
+{
+  return [NSColor colorWithCalibratedRed:((rgb >> 16) & 255) / 255.0
+                                   green:((rgb >> 8) & 255) / 255.0
+                                    blue:(rgb & 255) / 255.0
+                                   alpha:1.0];
+}
+
+/* A row of colour circles, one of them chosen (ringed). Clicking one
+   chooses it and sends the action. */
+@interface FVColorCircles : NSView
+{
+  NSArray *colors;
+  NSInteger selected;
+  id target;
+  SEL action;
+}
+- (void)setColors:(NSArray *)array;
+- (NSInteger)selectedIndex;
+- (void)setSelectedIndex:(NSInteger)index;
+- (void)setTarget:(id)object;
+- (void)setAction:(SEL)selector;
+@end
+
+static const CGFloat FVCircle = 26, FVCircleGap = 10, FVRing = 3;
+
+@implementation FVColorCircles
+
+- (void)setColors:(NSArray *)array
+{
+  ASSIGN (colors, array);
+  [self setNeedsDisplay:YES];
+}
+
+- (NSInteger)selectedIndex
+{
+  return selected;
+}
+
+- (void)setSelectedIndex:(NSInteger)index
+{
+  selected = index;
+  [self setNeedsDisplay:YES];
+}
+
+- (void)setTarget:(id)object
+{
+  target = object;
+}
+
+- (void)setAction:(SEL)selector
+{
+  action = selector;
+}
+
+- (NSRect)circleRect:(NSUInteger)i
+{
+  return NSMakeRect (FVRing + i * (FVCircle + FVCircleGap),
+                     (NSHeight ([self bounds]) - FVCircle) / 2, FVCircle, FVCircle);
+}
+
+- (void)drawRect:(NSRect)rect
+{
+  NSUInteger i;
+  for (i = 0; i < [colors count]; i++)
+    {
+      NSRect r = [self circleRect:i];
+      [(NSColor *)[colors objectAtIndex:i] set];
+      [[NSBezierPath bezierPathWithOvalInRect:r] fill];
+      /* An edge, so the darkest colours show on a dark panel. */
+      [[NSColor colorWithCalibratedWhite:0.5 alpha:0.6] set];
+      NSBezierPath *edge = [NSBezierPath bezierPathWithOvalInRect:NSInsetRect (r, 0.5, 0.5)];
+      [edge setLineWidth:1];
+      [edge stroke];
+      if ((NSInteger)i == selected)
+        {
+          NSBezierPath *ring =
+              [NSBezierPath bezierPathWithOvalInRect:NSInsetRect (r, -FVRing + 1, -FVRing + 1)];
+          [ring setLineWidth:2];
+          [[NSColor selectedControlColor] set];
+          [ring stroke];
+        }
+    }
+}
+
+- (BOOL)acceptsFirstMouse:(NSEvent *)event
+{
+  return YES;
+}
+
+- (void)mouseDown:(NSEvent *)event
+{
+  NSPoint p = [self convertPoint:[event locationInWindow] fromView:nil];
+  NSUInteger i;
+  for (i = 0; i < [colors count]; i++)
+    if (NSPointInRect (p, NSInsetRect ([self circleRect:i], -FVRing, -FVRing)))
+      {
+        [self setSelectedIndex:i];
+        if (target != nil && action != NULL)
+          [target performSelector:action withObject:self];
+        return;
+      }
+}
+
+- (void)dealloc
+{
+  RELEASE (colors);
+  DEALLOC;
+}
+
+@end
 
 /* Seconds between frames: the slider's ends, and the background's
    default (InnerSpace's). Modules that need a pace of their own keep it. */
@@ -93,6 +222,23 @@ FVBackgroundLabel (NSRect frame, NSString *text)
   [optionsButton setAction:@selector (showOptions:)];
   [view addSubview:optionsButton];
 
+  /* Solid Color: its colours in place of Options. */
+  colorLabel = RETAIN (FVBackgroundLabel (NSMakeRect (x, top - 150, width, 20), @"Color:"));
+  [view addSubview:colorLabel];
+  colorCircles = [[FVColorCircles alloc]
+      initWithFrame:NSMakeRect (x - FVRing, top - 188, width + FVRing, FVCircle + 2 * FVRing)];
+  [colorCircles setTarget:self];
+  [colorCircles setAction:@selector (chooseColor:)];
+  [view addSubview:colorCircles];
+  colorName = RETAIN (FVBackgroundLabel (NSMakeRect (x, top - 212, width, 18), @""));
+  [view addSubview:colorName];
+  /* Dark or Light changes the colours on offer. */
+  [[NSDistributedNotificationCenter defaultCenter]
+      addObserver:self
+         selector:@selector (desktopSettingsChanged:)
+             name:FVDesktopSettingsChangedNotification
+           object:nil];
+
   [view addSubview:FVBackgroundLabel (NSMakeRect (20, 8, NSWidth (frame) - 40, 36),
                                       @"Backgrounds are InnerSpace modules, installed in\n"
                                       @"Library/InnerSpace. Changes apply at once.")];
@@ -122,7 +268,56 @@ FVBackgroundLabel (NSRect frame, NSString *text)
   id everywhere = [FVBackground settingForKey:@"moduleOnEveryDisplay"];
   [everyDisplayCheckbox setState:(everywhere == nil || [everywhere boolValue]) ? NSOnState
                                                                                : NSOffState];
+  [self showOptionsFor:current ? current : FVSolidColorModule];
   refreshing = NO;
+}
+
+- (BOOL)isLight
+{
+  return [[FVDesktopSettings effectiveValueForKey:@"NBAppearance"] isEqual:@"light"];
+}
+
+/* Solid Color shows its colours; any other module, its Options button. */
+- (void)showOptionsFor:(NSString *)module
+{
+  BOOL solid = [module isEqual:FVSolidColorModule];
+  [optionsButton setHidden:solid];
+  [colorLabel setHidden:!solid];
+  [colorCircles setHidden:!solid];
+  [colorName setHidden:!solid];
+  if (!solid)
+    return;
+  BOOL light = [self isLight];
+  const FVSolidColor *palette = light ? FVLightColors : FVDarkColors;
+  NSUInteger count = light ? FV_COUNT (FVLightColors) : FV_COUNT (FVDarkColors);
+  NSString *saved = [FVBackground settingForKey:light ? @"SolidColorLight" : @"SolidColorDark"];
+  NSMutableArray *colors = [NSMutableArray array];
+  NSUInteger i, chosen = 0;
+  for (i = 0; i < count; i++)
+    {
+      [colors addObject:FVColorFromRGB (palette[i].rgb)];
+      if ([saved isEqual:[NSString stringWithUTF8String:palette[i].name]])
+        chosen = i;
+    }
+  [colorLabel setStringValue:light ? @"Color in Light:" : @"Color in Dark:"];
+  [colorCircles setColors:colors];
+  [colorCircles setSelectedIndex:chosen];
+  [colorName setStringValue:[NSString stringWithUTF8String:palette[chosen].name]];
+}
+
+- (void)chooseColor:(id)sender
+{
+  BOOL light = [self isLight];
+  const FVSolidColor *palette = light ? FVLightColors : FVDarkColors;
+  NSString *name = [NSString stringWithUTF8String:palette[[sender selectedIndex]].name];
+  [colorName setStringValue:name];
+  [FVBackground setSetting:name forKey:light ? @"SolidColorLight" : @"SolidColorDark"];
+}
+
+- (void)desktopSettingsChanged:(NSNotification *)note
+{
+  if ([[[note userInfo] objectForKey:@"key"] isEqual:@"NBAppearance"])
+    [self showOptionsFor:[FVBackground settingForKey:@"currentModule"]];
 }
 
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)table
@@ -145,6 +340,7 @@ FVBackgroundLabel (NSRect frame, NSString *text)
   NSString *module = [modules objectAtIndex:row];
   if (![module isEqual:[FVBackground settingForKey:@"currentModule"]])
     [FVBackground setSetting:module forKey:@"currentModule"];
+  [self showOptionsFor:module];
 }
 
 - (void)chooseSpeed:(id)sender
@@ -166,6 +362,10 @@ FVBackgroundLabel (NSRect frame, NSString *text)
 
 - (void)dealloc
 {
+  [[NSDistributedNotificationCenter defaultCenter] removeObserver:self];
+  RELEASE (colorLabel);
+  RELEASE (colorName);
+  RELEASE (colorCircles);
   RELEASE (moduleTable);
   RELEASE (speedSlider);
   RELEASE (everyDisplayCheckbox);

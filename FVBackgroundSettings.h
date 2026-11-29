@@ -22,8 +22,11 @@
 /*
  * The Background tab of Workspace Preferences: the desktop background's
  * module (see FVBackground), its speed, whether it shows on every
- * display, and the module's own options.
+ * display, and the module's own options. Solid Color's options are here:
+ * a row of colour circles for the appearance in effect.
  */
+
+@class FVColorCircles;
 @interface FVBackgroundSettings : NSObject
 {
   NSView *view;
@@ -31,6 +34,9 @@
   NSSlider *speedSlider;
   NSButton *everyDisplayCheckbox;
   NSButton *optionsButton;
+  NSTextField *colorLabel;
+  NSTextField *colorName;
+  FVColorCircles *colorCircles;
   NSArray *modules;
   BOOL refreshing;
 }
