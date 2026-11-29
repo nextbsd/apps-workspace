@@ -338,6 +338,16 @@ closeSaverWindow(NSWindow *window)
   else
     {
       [self resetTimer];
+      /* A module setting (Solid Color's colours, from Workspace
+	 Preferences): draw again with it. */
+      [currentModule setNeedsDisplay: YES];
+      {
+	NSEnumerator *w = [otherWindows objectEnumerator];
+	NSWindow *other;
+
+	while ((other = [w nextObject]) != nil)
+	  [[other contentView] setNeedsDisplay: YES];
+      }
     }
   moduleOnEveryDisplay = everywhere;
 }
