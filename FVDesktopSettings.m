@@ -106,7 +106,7 @@ FVAllowedValues (NSString *key)
   if ([key isEqual:FVMenuStyleKey])
     return [NSArray arrayWithObjects:@"nextstep", @"macmenubar", @"inwindow", nil];
   if ([key isEqual:FVDockStyleKey])
-    return [NSArray arrayWithObjects:@"nextstep", @"mac", @"tiling", nil];
+    return [NSArray arrayWithObjects:@"nextstep", @"classic", @"mac", @"tiling", nil];
   if ([key isEqual:FVScrollerStyleKey])
     return [NSArray arrayWithObjects:@"nextstep", @"mac", @"split", nil];
   if ([key isEqual:FVAppearanceKey])
@@ -130,7 +130,7 @@ FVValueTitles (NSString *key)
     return [NSArray arrayWithObjects:@"NeXT", @"Mac (menu bar)",
                                      @"Windows (in each window)", nil];
   if ([key isEqual:FVDockStyleKey])
-    return [NSArray arrayWithObjects:@"NeXT", @"Mac", @"Windows", nil];
+    return [NSArray arrayWithObjects:@"NeXT", @"Original NeXT", @"Mac", @"Windows", nil];
   if ([key isEqual:FVScrollerStyleKey])
     return [NSArray arrayWithObjects:@"NeXT", @"Mac", @"Windows", nil];
   if ([key isEqual:FVAppearanceKey])
@@ -574,8 +574,10 @@ FVLabel (NSRect frame, NSString *text)
   minimizePopUp = [self popUpForKey:FVMinimizeStyleKey label:@"Minimize windows:" row:y];
   y -= step;
   /* NBDockStyle, named for the presets: NeXT, a tile behind each icon
-     (common_Tile) and no lines between the Dock's sections (the NextBSD
-     theme's default); Mac, the lines on a see-through panel, as macOS's
+     (the theme's common_Tile) and no lines between the Dock's sections
+     (the NextBSD theme's default); Original NeXT ("classic"), the same
+     with GNUstep's grey tile, as NeXTSTEP's Dock was, which the Light
+     appearance chooses; Mac, the lines on a see-through panel, as macOS's
      Dock has; Windows, a taskbar across the bottom as Windows 11's. */
   dockStylePopUp = [self popUpForKey:FVDockStyleKey label:@"Dock style:" row:y];
   y -= step;
@@ -713,7 +715,8 @@ FVLabel (NSRect frame, NSString *text)
     preset = 2;
   else if ([menu isEqual:@"macmenubar"] && [dockStyle isEqual:@"mac"])
     preset = 1;
-  else if ([menu isEqual:@"nextstep"] && [dockStyle isEqual:@"nextstep"])
+  else if ([menu isEqual:@"nextstep"]
+           && ([dockStyle isEqual:@"nextstep"] || [dockStyle isEqual:@"classic"]))
     preset = 0;
   NSEnumerator *buttons = [presetButtons objectEnumerator];
   NSButton *button;
@@ -844,6 +847,37 @@ FVLabel (NSRect frame, NSString *text)
  * Save desktop settings together (a value, or NSNull for the theme's)
  * and apply them: a pop-up's one, or a style preset's several.
  */
+/*
+ * The Dock style follows a change of appearance in the NeXT style: Light
+ * brings the Original NeXT Dock, GNUstep's grey tiles, and Dark takes it
+ * back to the NeXT Dock's (the theme's tiles). Only as the appearance
+ * changes: the Dock style can be chosen again afterwards, and the Mac and
+ * Windows Docks are left alone.
+ */
+- (NSDictionary *)valuesFollowingAppearance:(NSDictionary *)values
+{
+  id appearance = [values objectForKey:FVAppearanceKey];
+  if (appearance == nil || [values objectForKey:FVDockStyleKey] != nil)
+    return values;
+  if (appearance == [NSNull null])
+    appearance = [[self class] themeDefaultForKey:FVAppearanceKey];
+  if ([appearance isEqual:[[self class] effectiveValueForKey:FVAppearanceKey]])
+    return values;
+
+  NSString *dockStyle = [[self class] effectiveValueForKey:FVDockStyleKey];
+  id follow = nil;
+  if ([appearance isEqual:@"light"] && [dockStyle isEqual:@"nextstep"])
+    follow = @"classic";
+  else if ([appearance isEqual:@"dark"] && [dockStyle isEqual:@"classic"])
+    follow = [[[self class] themeDefaultForKey:FVDockStyleKey] isEqual:@"nextstep"]
+                 ? (id)[NSNull null] : (id)@"nextstep";
+  if (follow == nil)
+    return values;
+  NSMutableDictionary *more = [NSMutableDictionary dictionaryWithDictionary:values];
+  [more setObject:follow forKey:FVDockStyleKey];
+  return more;
+}
+
 - (void)applyValues:(NSDictionary *)values
 {
   NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
@@ -851,6 +885,7 @@ FVLabel (NSRect frame, NSString *text)
   NSString *oldDock = [[self class] effectiveValueForKey:FVDockPositionKey];
   NSString *oldSavedDock = [[self class] savedValueForKey:FVDockPositionKey mode:mode];
   NSString *oldMenu = [[self class] effectiveValueForKey:FVMenuStyleKey];
+  values = [self valuesFollowingAppearance:values];
   NSMutableArray *keys = [NSMutableArray arrayWithArray:[values allKeys]];
   NSEnumerator *e;
   NSString *key;
@@ -912,13 +947,15 @@ FVLabel (NSRect frame, NSString *text)
     }
   [[self class] syncFocusFollowsMouse];
   /* The menu style decides whether the Dock can be at the top; the style,
-     whether there are desktop icons. */
-  if ([values objectForKey:FVMenuStyleKey] || [values objectForKey:FVWindowStyleKey])
+     whether there are desktop icons; the appearance, the Dock style. */
+  if ([values objectForKey:FVMenuStyleKey] || [values objectForKey:FVWindowStyleKey]
+      || [values objectForKey:FVDockStyleKey])
     [self refresh];
 }
 
 /* The style presets: what each sets (NSNull: the theme's default). NeXT:
-   floating menus, the theme's Dock (NeXTSTEP's tiles). Mac: the menu
+   floating menus, the theme's Dock (NeXTSTEP's tiles; in Light, the
+   Original NeXT Dock's grey tiles). Mac: the menu
    bar, a see-through Dock along the bottom. Windows: menus in each
    window, the taskbar along the bottom, its title bar buttons and
    scrollers. Windows always stack. ("tiling" is the Windows style's
@@ -932,7 +969,9 @@ FVLabel (NSRect frame, NSString *text)
     values = [NSDictionary dictionaryWithObjectsAndKeys:
         @"nextstep", FVMenuStyleKey,
         theme, FVDockPositionKey, theme, FVMinimizeStyleKey,
-        theme, FVDockStyleKey, theme, FVScrollerStyleKey,
+        [[[self class] effectiveValueForKey:FVAppearanceKey] isEqual:@"light"]
+            ? (id)@"classic" : (id)theme, FVDockStyleKey,
+        theme, FVScrollerStyleKey,
         theme, FVWindowStyleKey, theme, FVDesktopIconsKey, nil];
   else if (preset == 1)
     values = [NSDictionary dictionaryWithObjectsAndKeys:
