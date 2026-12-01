@@ -928,6 +928,30 @@ static NSString *const FVInvalidNameMessage
   if (row < 0)
     return nil;
   NSDictionary *item = [self itemAtRow:row];
+  NSString *itemPath = [item objectForKey:@"path"];
+  /* A volume: Open, Open in New Window and, for a disk that can be
+     ejected (never the startup disk), Eject, as on the desktop
+     (nextbsd/nextbsd#725). */
+  if ([[item objectForKey:@"group"] isEqual:@"mounted"] && [itemPath length])
+    {
+      NSMenu *menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:@"Volume"]);
+      NSArray *titles = [NSArray arrayWithObjects:@"Open", @"Open in New Window", @"Eject", nil];
+      NSArray *actions = [NSArray arrayWithObjects:@"sidebarOpen:", @"sidebarOpenNewWindow:",
+                                                   @"sidebarEject:", nil];
+      NSUInteger n = FVCanEjectPaths ([NSArray arrayWithObject:itemPath]) ? 3 : 2;
+      NSUInteger i;
+      for (i = 0; i < n; i++)
+        {
+          NSMenuItem *mi = AUTORELEASE ([[NSMenuItem alloc]
+              initWithTitle:[titles objectAtIndex:i]
+                     action:NSSelectorFromString ([actions objectAtIndex:i])
+              keyEquivalent:@""]);
+          [mi setTarget:[self target]];
+          [mi setRepresentedObject:itemPath];
+          [menu addItem:mi];
+        }
+      return menu;
+    }
   if (![[item objectForKey:@"group"] isEqual:@"favorite"])
     return nil;
   NSMenu *menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:@"Favorites"]);
@@ -3392,6 +3416,29 @@ FVThumbnailKey (NSString *file)
   NSUInteger i;
   for (i = 0; i < [selected count]; i++)
     FVEjectVolume ([selected objectAtIndex:i]);
+}
+
+/* The sidebar's volume menu (FVSidebarView -menuForEvent:): the volume
+   is the item's representedObject. */
+- (void)sidebarOpen:(id)sender
+{
+  NSString *p = [sender representedObject];
+  if ([p isKindOfClass:[NSString class]])
+    [self openPath:p];
+}
+
+- (void)sidebarOpenNewWindow:(id)sender
+{
+  NSString *p = [sender representedObject];
+  if ([p isKindOfClass:[NSString class]])
+    [(FVApplication *)[NSApp delegate] openPath:p];
+}
+
+- (void)sidebarEject:(id)sender
+{
+  NSString *p = [sender representedObject];
+  if ([p isKindOfClass:[NSString class]] && FVCanEjectPaths ([NSArray arrayWithObject:p]))
+    FVEjectVolume (p);
 }
 
 - (void)removeFavorite:(id)sender
