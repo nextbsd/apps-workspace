@@ -59,7 +59,7 @@ static NSArray *
 FVExtras (void)
 {
   return [NSArray arrayWithObjects:
-      [NSArray arrayWithObjects:@"org.nextbsd.dockextra.wifi", @"Wi-Fi", nil],
+      [NSArray arrayWithObjects:@"org.nextbsd.dockextra.wifi", @"WLAN", nil],
       [NSArray arrayWithObjects:@"org.nextbsd.dockextra.bluetooth", @"Bluetooth", nil],
       [NSArray arrayWithObjects:@"org.nextbsd.dockextra.battery", @"Battery", nil],
       [NSArray arrayWithObjects:@"org.nextbsd.dockextra.sound", @"Sound", nil],
