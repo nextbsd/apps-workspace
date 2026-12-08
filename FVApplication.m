@@ -25,6 +25,7 @@
 #import "FVDesktop.h"
 #import "FVBackgroundSettings.h"
 #import "FVDockSettings.h"
+#include <unistd.h>
 
 /* Preferences' tabs are laid out at full height, from the top and from
    the bottom. FVFitPreferencesTab keeps each control where it was laid
@@ -147,29 +148,36 @@ FVCreateStandardUserFolders (void)
         withIntermediateDirectories:YES attributes:nil error:NULL];
 }
 
-/* At login, links in ~/Applications to Software, Terminal and TextEdit (in
-   /System/Applications, by absolute path, so they hold whether the home is
-   under /Network or /Local), wherever one is missing. */
+/* Workspace used to put links to Software, Terminal and TextEdit in
+   ~/Applications at each login. It no longer does (nextbsd/nextbsd#866): the
+   apps are in /System/Applications only. The links it made are taken away,
+   once per account, and only a symbolic link that points at the app in
+   /System/Applications: an app of the user's own, or a link put there
+   afterwards, stays. */
 static void
-FVPlaceApplicationLinks (void)
+FVRemoveApplicationLinks (void)
 {
+  NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
   NSArray *apps = [NSArray arrayWithObjects:@"Software.app", @"Terminal.app",
                                              @"TextEdit.app", nil];
   NSFileManager *fm = [NSFileManager defaultManager];
   NSString *folder = [NSHomeDirectory () stringByAppendingPathComponent:@"Applications"];
   NSUInteger i;
 
+  if ([defaults boolForKey:@"FVApplicationLinksRemoved"])
+    return;
   for (i = 0; i < [apps count]; i++)
     {
       NSString *name = [apps objectAtIndex:i];
       NSString *link = [folder stringByAppendingPathComponent:name];
       NSString *app = [@"/System/Applications" stringByAppendingPathComponent:name];
 
-      /* Only to an app that is there: no dead link on a system without it. */
-      if ([fm fileAttributesAtPath:link traverseLink:NO] == nil
-          && [fm fileExistsAtPath:app])
-        [fm createSymbolicLinkAtPath:link pathContent:app];
+      /* unlink(2) takes the link itself away and never what it points at. */
+      if ([[fm pathContentOfSymbolicLinkAtPath:link] isEqual:app])
+        unlink ([link fileSystemRepresentation]);
     }
+  [defaults setBool:YES forKey:@"FVApplicationLinksRemoved"];
+  [defaults synchronize];
 }
 
 /* Workspace was FileViewer. The first time it starts, bring FileViewer's
@@ -205,7 +213,7 @@ FVMigrateFileViewerDefaults (void)
 {
   FVMigrateFileViewerDefaults ();
   FVCreateStandardUserFolders ();
-  FVPlaceApplicationLinks ();
+  FVRemoveApplicationLinks ();
   /* The apps and the file types they open, read again at each login
      (make_services): an app installed since this account last logged in,
      or since its first login, opens its files and shows their icons, as
