@@ -251,8 +251,26 @@ FVMigrateFileViewerDefaults (void)
     }
 }
 
+- (void)applyDesktopStyleRequested:(NSNotification *)note
+{
+  NSDictionary *info = [note userInfo];
+  NSString *style = [info objectForKey:@"style"];
+  NSInteger preset = [style isEqual:@"next"] ? 0 : [style isEqual:@"mac"] ? 1
+                     : [style isEqual:@"windows"] ? 2 : -1;
+
+  [FVDesktopSettings applyPreset:preset appearance:[info objectForKey:@"appearance"]];
+}
+
 - (void)applicationDidFinishLaunching:(NSNotification *)note
 {
+  /* Welcome sets the desktop style through the same presets as the
+     Desktop tab (nextbsd/nextbsd#851): it names one and an appearance. */
+  [[NSDistributedNotificationCenter defaultCenter]
+      addObserver:self
+         selector:@selector (applyDesktopStyleRequested:)
+             name:@"org.nextbsd.Workspace.ApplyDesktopStyle"
+           object:nil];
+
   windows = [[NSMutableArray alloc] init];
   NSImage *icon = [NSImage imageNamed:@"Workspace.png"];
   if (icon)
