@@ -200,6 +200,29 @@ FVTitleForValue (NSString *key, NSString *value)
   return i == NSNotFound ? value : [FVValueTitles (key) objectAtIndex:i];
 }
 
+/* A style card. The chosen one is ringed in the accent colour: the
+   theme's pushed-in look for a button that is on is too faint in Dark to
+   pick out a card by. */
+@interface FVPresetButton : NSButton
+@end
+
+@implementation FVPresetButton
+- (void)drawRect:(NSRect)rect
+{
+  [super drawRect:rect];
+  if ([self state] == NSOnState)
+    {
+      NSBezierPath *ring = [NSBezierPath bezierPath];
+      [ring appendBezierPathWithRoundedRect:NSInsetRect ([self bounds], 2, 2)
+                                    xRadius:6
+                                    yRadius:6];
+      [ring setLineWidth:2];
+      [[NSColor keyboardFocusIndicatorColor] set];
+      [ring stroke];
+    }
+}
+@end
+
 @implementation FVDesktopSettings
 
 /*
@@ -548,7 +571,7 @@ FVLabel (NSRect frame, NSString *text)
   NSUInteger i;
   for (i = 0; i < 3; i++)
     {
-      NSButton *button = [[NSButton alloc]
+      NSButton *button = [[FVPresetButton alloc]
           initWithFrame:NSMakeRect (20 + i * column + (column - 136) / 2, y - 112, 136, 108)];
       [button setButtonType:NSPushOnPushOffButton];
       [button setBordered:YES];
