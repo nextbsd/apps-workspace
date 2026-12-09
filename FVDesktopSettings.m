@@ -988,6 +988,22 @@ FVLabel (NSRect frame, NSString *text)
   [self refresh];
 }
 
++ (void)applyPreset:(NSInteger)preset appearance:(NSString *)appearance
+{
+  FVDesktopSettings *settings;
+  NSButton *button;
+
+  if (preset < 0 || preset > 2)
+    return;
+  settings = AUTORELEASE ([[self alloc] initWithFrame:NSMakeRect (0, 0, 480, 420)]);
+  if ([appearance isEqual:@"dark"] || [appearance isEqual:@"light"])
+    [settings applyValues:[NSDictionary dictionaryWithObject:appearance
+                                                      forKey:FVAppearanceKey]];
+  button = AUTORELEASE ([[NSButton alloc] initWithFrame:NSZeroRect]);
+  [button setTag:preset];
+  [settings choosePreset:button];
+}
+
 - (void)dealloc
 {
   [NSObject cancelPreviousPerformRequestsWithTarget:self];

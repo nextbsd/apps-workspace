@@ -64,6 +64,10 @@ extern NSString *const FVDesktopSettingsChangedNotification;
    otherwise. */
 + (void)syncWindowServer;
 + (void)syncScrollerStyle;
+/* Apply a style preset (0 NeXT, 1 Mac, 2 Windows) after an appearance
+   ("dark", "light", or nil to keep it), exactly as the Desktop tab's
+   buttons do. Welcome asks for it (FVApplyDesktopStyleNotification). */
++ (void)applyPreset:(NSInteger)preset appearance:(NSString *)appearance;
 /* Whether the desktop shows the disks beside what's in ~/Desktop (always
    shown): the user's NBDesktopIcons, else the style's default (Mac yes,
    NeXT and Windows no). */
