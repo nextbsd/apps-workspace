@@ -549,6 +549,15 @@ FVToolbarImage (NSUInteger kind)
   DEALLOC;
 }
 
+/* A system colour with an alpha: GNUstep's named colours drop
+   -colorWithAlphaComponent:, so a disabled button looked enabled. */
+static NSColor *
+FVFaded (NSColor *color, CGFloat alpha)
+{
+  NSColor *rgb = [color colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
+  return [(rgb != nil ? rgb : color) colorWithAlphaComponent:alpha];
+}
+
 - (void)drawRect:(NSRect)rect
 {
   NSWindow *w = [self window];
@@ -567,14 +576,14 @@ FVToolbarImage (NSUInteger kind)
                                        yRadius:5] fill];
     }
   if (!enabled)
-    ink = [[NSColor tertiaryLabelColor] colorWithAlphaComponent:0.4];
+    ink = FVFaded ([NSColor tertiaryLabelColor], 0.4);
   else if (on)
     ink = active ? [NSColor keyboardFocusIndicatorColor] : [NSColor secondaryLabelColor];
   else if (hover || pressed)
     ink = [NSColor labelColor];
   else
     ink = active ? [NSColor tertiaryLabelColor]
-                 : [[NSColor tertiaryLabelColor] colorWithAlphaComponent:0.6];
+                 : FVFaded ([NSColor tertiaryLabelColor], 0.6);
   NSAffineTransform *t = [NSAffineTransform transform];
   NSBezierPath *glyph = [FVToolbarGlyph (kind) copy];
   /* The glyphs are drawn bottom-up; a button is a flipped view. */
@@ -1839,7 +1848,33 @@ FVClickStayedPut (NSEvent *down)
   for (i = 0; i < [places count]; i++)
     if (![collapsed containsObject:[[places objectAtIndex:i] objectForKey:@"title"]])
       [sidebar expandItem:[places objectAtIndex:i]];
+  [self selectSidebarLocation];
   [self redrawThumbnails];
+}
+
+/* The sidebar highlights the folder shown, wherever the way there was
+   (Home, Back, the path bar, a double-click), and nothing when it isn't
+   one of its places. */
+- (void)selectSidebarLocation
+{
+  NSString *here = [path stringByStandardizingPath];
+  NSInteger row, rows = [sidebar numberOfRows];
+
+  for (row = 0; here != nil && row < rows; row++)
+    {
+      id item = [sidebar itemAtRow:row];
+      NSString *p = [item isKindOfClass:[NSDictionary class]]
+          ? [item objectForKey:@"path"] : nil;
+      if (p != nil && [[p stringByStandardizingPath] isEqual:here])
+        {
+          if ([sidebar selectedRow] != row)
+            [sidebar selectRowIndexes:[NSIndexSet indexSetWithIndex:row]
+                 byExtendingSelection:NO];
+          return;
+        }
+    }
+  if ([sidebar selectedRow] >= 0)
+    [sidebar deselectAll:nil];
 }
 
 - (void)navigate:(NSString *)value
@@ -1905,6 +1940,7 @@ FVClickStayedPut (NSEvent *down)
     }
   [self refresh:nil];
   [self fitToWidth];
+  [self selectSidebarLocation];
   [rewind viewerDidNavigate];
 }
 
@@ -2668,14 +2704,15 @@ FVClickStayedPut (NSEvent *down)
 }
 
 /* Lay the window out across its width. Narrow (a tile beside another
-   window): the sidebar goes below 600 points, the search scope below
-   640 and the view buttons below 460 (the View menu still has them), so
-   the folder and the search field keep their room. */
+   window): the sidebar, Snapshots and Rewind go below 600 points, the
+   search scope below 640 and the view buttons below 460 (the View menu
+   still has them), so the folder and the search field keep their room. Where things go depends on the width alone, never the folder. */
 - (void)fitToWidth
 {
   NSRect bounds = [[[self window] contentView] bounds];
   CGFloat width = NSWidth (bounds);
   BOOL showSidebar = width >= 600, showScope = width >= 640, showModes = width >= 460;
+  BOOL showRewind = width >= 600;
   CGFloat left = showSidebar ? 180 : 8;
   CGFloat barWidth = MAX (width - 16, 1);
   NSRect r;
@@ -2688,12 +2725,16 @@ FVClickStayedPut (NSEvent *down)
   NSButton *button;
   while ((button = [e nextObject]))
     [button setHidden:!showModes];
-  /* Snapshots and Rewind are for the home folder: shown only in it. */
-  BOOL showRewind = showModes && [FVRewind appliesToPath:path];
+  /* Snapshots and Rewind are for the home folder: elsewhere they are
+     greyed out, not hidden, so the search field doesn't move from
+     folder to folder. */
+  BOOL rewinding = [rewind isRewinding];
+  BOOL canRewind = rewinding || [FVRewind appliesToPath:path];
   [snapshotsButton setHidden:!showRewind];
   [rewindButton setHidden:!showRewind];
+  [snapshotsButton setEnabled:canRewind];
+  [rewindButton setEnabled:canRewind];
   /* While rewinding, Show only changes stands where the scope does. */
-  BOOL rewinding = [rewind isRewinding];
   [searchScope setHidden:!showScope || rewinding];
   [changesSwitch setHidden:!rewinding];
   r = [searchScope frame];
