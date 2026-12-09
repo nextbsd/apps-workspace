@@ -273,11 +273,23 @@ closeSaverWindow(NSWindow *window)
   [defaults synchronize];
 }
 
+/* The Options window's margins (nextbsd/nextbsd#871), as Workspace's
+   FVMetrics.h has them: 24 at the sides (METRICS_CONTENT_SIDE_MARGIN),
+   15 at the top and 20 at the bottom. The box keeps its 400 by 280. */
+#define ISOptionsSideMargin 24.0
+#define ISOptionsTopMargin 15.0
+#define ISOptionsBottomMargin 20.0
+#define ISOptionsBoxWidth 400.0
+#define ISOptionsBoxHeight 280.0
+
 /* The window the module's inspector shows in, with no menu of its own
    to show: Workspace's Background tab has the rest of the settings. */
 - (void) createInterface
 {
-  NSRect frame = NSMakeRect(0, 0, 420, 300);
+  NSRect frame = NSMakeRect(0, 0,
+			    ISOptionsBoxWidth + 2 * ISOptionsSideMargin,
+			    ISOptionsBoxHeight + ISOptionsTopMargin
+			    + ISOptionsBottomMargin);
   NSTextField *none;
 
   window = [[NSPanel alloc] initWithContentRect: frame
@@ -287,7 +299,9 @@ closeSaverWindow(NSWindow *window)
 					  defer: YES];
   [window setReleasedWhenClosed: NO];
   [window setTitle: @"Background Options"];
-  controlsView = [[NSBox alloc] initWithFrame: NSInsetRect(frame, 10, 10)];
+  controlsView = [[NSBox alloc] initWithFrame:
+		    NSMakeRect(ISOptionsSideMargin, ISOptionsBottomMargin,
+			       ISOptionsBoxWidth, ISOptionsBoxHeight)];
   [controlsView setTitlePosition: NSNoTitle];
   [controlsView setAutoresizingMask: NSViewWidthSizable | NSViewHeightSizable];
   [[window contentView] addSubview: controlsView];

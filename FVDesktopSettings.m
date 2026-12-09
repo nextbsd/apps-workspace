@@ -19,6 +19,7 @@
 
 #import "FVDesktopSettings.h"
 #import <GNUstepGUI/GSTheme.h>
+#import "FVMetrics.h"
 
 /* libs-gui's current display server (GSDisplayServer.h, whose header
    doesn't build cleanly with -Wextra). */
@@ -526,13 +527,15 @@ FVLabel (NSRect frame, NSString *text)
 {
   NSRect frame = [view frame];
   CGFloat labelWidth = 150;
-  CGFloat popUpX = 20 + labelWidth + 8;
-  NSTextField *label = FVLabel (NSMakeRect (20, y - 1, labelWidth, 22), title);
+  CGFloat popUpX = FVBoxInset + labelWidth + FVLabelGap;
+  NSTextField *label = FVLabel (NSMakeRect (FVBoxInset, y, labelWidth, FVFieldHeight),
+                                title);
   [label setAlignment:NSRightTextAlignment];
   [view addSubview:label];
 
   NSPopUpButton *popUp = [[NSPopUpButton alloc]
-      initWithFrame:NSMakeRect (popUpX, y, NSWidth (frame) - popUpX - 20, 26)
+      initWithFrame:NSMakeRect (popUpX, y, NSWidth (frame) - popUpX - FVBoxInset,
+                                FVFieldHeight)
           pullsDown:NO];
   [popUp setTarget:self];
   [popUp setAction:action];
@@ -559,20 +562,23 @@ FVLabel (NSRect frame, NSString *text)
   if ((self = [super init]) == nil)
     return nil;
   view = [[NSView alloc] initWithFrame:frame];
-  CGFloat y = NSHeight (frame) - 34;
-  CGFloat step = 34;
+  /* y is the bottom of the row being laid out, from the top down. */
+  CGFloat y = NSHeight (frame) - FVBoxInset - FVFieldHeight;
+  CGFloat step = FVFieldHeight + FVStackGap;
 
   /* The style presets, each a picture of its desktop: a starting point
      the settings below can change. */
-  [view addSubview:FVLabel (NSMakeRect (20, y, 300, 22), @"Choose your style:")];
+  [view addSubview:FVLabel (NSMakeRect (FVBoxInset, y, 300, FVFieldHeight),
+                            @"Choose your style:")];
   presetButtons = [[NSMutableArray alloc] init];
   NSArray *presetNames = [NSArray arrayWithObjects:@"NeXT", @"Mac", @"Windows", nil];
-  CGFloat column = (NSWidth (frame) - 40) / 3;
+  CGFloat column = (NSWidth (frame) - 2 * FVBoxInset) / 3;
   NSUInteger i;
   for (i = 0; i < 3; i++)
     {
       NSButton *button = [[FVPresetButton alloc]
-          initWithFrame:NSMakeRect (20 + i * column + (column - 136) / 2, y - 112, 136, 108)];
+          initWithFrame:NSMakeRect (FVBoxInset + i * column + (column - 136) / 2,
+                                    y - FVLabelGap - 108, 136, 108)];
       [button setButtonType:NSPushOnPushOffButton];
       [button setBordered:YES];
       [button setImage:FVPresetImage (i)];
@@ -585,7 +591,7 @@ FVLabel (NSRect frame, NSString *text)
       [presetButtons addObject:button];
       RELEASE (button);
     }
-  y -= 112 + 46;
+  y -= FVLabelGap + 108 + FVGroupGap + FVFieldHeight;
 
   dockPopUp = [self popUpForKey:FVDockPositionKey label:@"Dock position:" row:y];
   y -= step;
@@ -615,7 +621,8 @@ FVLabel (NSRect frame, NSString *text)
   y -= step;
   desktopIconsPopUp = [self popUpForKey:FVDesktopIconsKey label:@"Desktop icons:" row:y];
 
-  [view addSubview:FVLabel (NSMakeRect (20, 8, NSWidth (frame) - 40, 36),
+  [view addSubview:FVLabel (NSMakeRect (FVBoxInset, FVBoxInset,
+                                        NSWidth (frame) - 2 * FVBoxInset, 36),
                             @"The theme sets the defaults; changes apply at once.")];
 
   /* The theme's defaults show in the "Use theme default" items. */

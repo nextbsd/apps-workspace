@@ -22,6 +22,7 @@
 #import "FVModel.h"
 #import "FVPanels.h"
 #import "FVDesktopSettings.h"
+#import "FVMetrics.h"
 
 #include <math.h>
 
@@ -662,7 +663,15 @@ FVDrawHints (NSPoint at, CGFloat middle, BOOL draw)
 {
   if ((self = [super init]) == nil)
     return nil;
-  panel = [[FVDialogPanel alloc] initWithContentRect:NSMakeRect (0, 0, 480, 168)
+  /* From the top, as an alert: the icon at the left, the heading and the
+     message beside it, Do this for every item, then the buttons
+     (nextbsd/nextbsd#871). */
+  CGFloat width = 480, iconSide = 44;
+  CGFloat height = FVTopMargin + FVFieldHeight + FVLabelGap + 40 + FVStackGap + FVCheckHeight
+                   + FVGroupGap + FVButtonHeight + FVBottomMargin;
+  CGFloat textX = FVMargin + iconSide + FVBoxInset, textWidth = width - FVMargin - textX;
+  CGFloat top = FVTopMargin;
+  panel = [[FVDialogPanel alloc] initWithContentRect:NSMakeRect (0, 0, width, height)
                                            styleMask:NSTitledWindowMask
                                              backing:NSBackingStoreBuffered
                                                defer:NO];
@@ -673,12 +682,13 @@ FVDrawHints (NSPoint at, CGFloat middle, BOOL draw)
   NSColor *color = FVDialogTextColor (panel);
   NSString *folder = [[destination stringByDeletingLastPathComponent] lastPathComponent];
   NSImageView *icon = AUTORELEASE ([[NSImageView alloc]
-      initWithFrame:NSMakeRect (20, 104, 44, 44)]);
+      initWithFrame:FVRectFromTop (height, FVMargin, top, iconSide, iconSide)]);
   [icon setImage:[viewer iconForPath:destination]];
   [icon setImageScaling:NSImageScaleProportionallyUpOrDown];
   [icon setEditable:NO];
   [content addSubview:icon];
-  NSTextField *heading = FVRewindLabel (NSMakeRect (78, 126, 384, 22),
+  NSTextField *heading = FVRewindLabel (FVRectFromTop (height, textX, top, textWidth,
+                                                       FVFieldHeight),
       [NSString stringWithFormat:@"“%@” is in %@ now, too",
                                  [destination lastPathComponent], folder]);
   [heading setFont:[NSFont boldSystemFontOfSize:14]];
@@ -688,7 +698,8 @@ FVDrawHints (NSPoint at, CGFloat middle, BOOL draw)
   NSDate *changed = [[[NSFileManager defaultManager] attributesOfItemAtPath:destination
                                                                       error:NULL]
       fileModificationDate];
-  NSTextField *message = FVRewindLabel (NSMakeRect (78, 82, 384, 40),
+  top += FVFieldHeight + FVLabelGap;
+  NSTextField *message = FVRewindLabel (FVRectFromTop (height, textX, top, textWidth, 40),
       [NSString stringWithFormat:@"The one in %@ was changed %@. The one you are "
                                  @"restoring is from %@.",
                                  folder, changed ? FVChangedPhrase (changed) : @"since",
@@ -698,18 +709,21 @@ FVDrawHints (NSPoint at, CGFloat middle, BOOL draw)
   [message setFont:[NSFont systemFontOfSize:12.5]];
   [message setTextColor:[color colorWithAlphaComponent:.75]];
   [content addSubview:message];
-  everyItem = [[NSButton alloc] initWithFrame:NSMakeRect (76, 56, 300, 22)];
+  top += 40 + FVStackGap;
+  everyItem = [[NSButton alloc]
+      initWithFrame:FVRectFromTop (height, textX - 2, top, 300, FVCheckHeight)];
   [everyItem setButtonType:NSSwitchButton];
   [everyItem setTitle:@"Do this for every item"];
   if (remaining)
     [content addSubview:everyItem];
   NSArray *titles = [NSArray arrayWithObjects:@"Skip", @"Replace", @"Keep Both", nil];
-  CGFloat x = 480 - 20;
+  CGFloat x = width - FVMargin;
   NSInteger i;
   for (i = [titles count] - 1; i >= 0; i--)
     {
       NSButton *button = AUTORELEASE ([[NSButton alloc]
-          initWithFrame:NSMakeRect (x - 98, 14, 98, 30)]);
+          initWithFrame:NSMakeRect (x - FVButtonMinWidth, FVBottomMargin, FVButtonMinWidth,
+                                    FVButtonHeight)]);
       [button setTitle:[titles objectAtIndex:i]];
       [button setTag:i];
       [button setTarget:self];
@@ -719,7 +733,7 @@ FVDrawHints (NSPoint at, CGFloat middle, BOOL draw)
       else if (i == 0)
         [button setKeyEquivalent:@"\e"];
       [content addSubview:button];
-      x -= 106;
+      x -= FVButtonMinWidth + FVButtonGap;
     }
   /* Over the viewer, near its top, as a sheet would be. */
   NSRect over = [[viewer window] frame], frame = [panel frame];
@@ -961,73 +975,100 @@ FVRewindCheckbox (NSView *view, NSRect frame, NSString *title)
 
 - (void)buildSchedule
 {
-  schedule = [[NSPanel alloc] initWithContentRect:NSMakeRect (0, 0, 470, 360)
+  /* From the top (nextbsd/nextbsd#871): the title; Snapshots, How often
+     and Keep for with its hint; the three switches; where they are kept;
+     then the buttons. "top" runs down the panel. */
+  CGFloat width = 470, inner = width - 2 * FVMargin;
+  CGFloat height = FVTopMargin + FVFieldHeight + FVGroupGap
+                   + 3 * FVFieldHeight + 2 * FVStackGap + FVLabelGap + 18 + FVGroupGap
+                   + FVCheckHeight + 2 * FVCheckSpacing + FVGroupGap + 18 + FVGroupGap
+                   + FVButtonHeight + FVBottomMargin;
+  CGFloat labelWidth = 120, x = FVMargin + labelWidth + FVLabelGap;
+  CGFloat top = FVTopMargin;
+  schedule = [[NSPanel alloc] initWithContentRect:NSMakeRect (0, 0, width, height)
                                         styleMask:NSTitledWindowMask
                                           backing:NSBackingStoreBuffered
                                             defer:NO];
   [schedule setTitle:@"Snapshots"];
   NSView *v = [schedule contentView];
-  CGFloat y = 316;
-  NSTextField *title = FVRewindLabel (NSMakeRect (20, y, 430, 24),
+  NSTextField *title = FVRewindLabel (FVRectFromTop (height, FVMargin, top, inner, FVFieldHeight),
       [NSString stringWithFormat:@"Snapshots of %@'s home", NSUserName ()]);
   [title setFont:[NSFont boldSystemFontOfSize:0]];
   [v addSubview:title];
-  y -= 34;
-  [v addSubview:FVRewindLabel (NSMakeRect (20, y, 120, 22), @"Snapshots:")];
-  enabledBox = FVRewindCheckbox (v, NSMakeRect (148, y, 60, 22), @"On");
+  top += FVFieldHeight + FVGroupGap;
+  [v addSubview:FVRewindLabel (FVRectFromTop (height, FVMargin, top, labelWidth, FVFieldHeight),
+                               @"Snapshots:")];
+  enabledBox = FVRewindCheckbox (v, FVRectFromTop (height, x, top + 2, 60, FVCheckHeight),
+                                 @"On");
   [enabledBox setTarget:self];
   [enabledBox setAction:@selector (enabledChanged:)];
-  statusLabel = FVRewindLabel (NSMakeRect (210, y, 250, 22), @"");
+  statusLabel = FVRewindLabel (FVRectFromTop (height, x + 60 + FVLabelGap, top,
+                                              width - FVMargin - (x + 60 + FVLabelGap),
+                                              FVFieldHeight),
+                               @"");
   [statusLabel setTextColor:[NSColor secondaryLabelColor]];
   [v addSubview:statusLabel];
-  y -= 36;
-  [v addSubview:FVRewindLabel (NSMakeRect (20, y, 120, 22), @"How often:")];
-  freqPopUp = FVRewindPopUp (v, NSMakeRect (148, y - 2, 170, 26), FVFreqTitles ());
+  top += FVFieldHeight + FVStackGap;
+  [v addSubview:FVRewindLabel (FVRectFromTop (height, FVMargin, top, labelWidth, FVFieldHeight),
+                               @"How often:")];
+  freqPopUp = FVRewindPopUp (v, FVRectFromTop (height, x, top, 170, FVFieldHeight),
+                             FVFreqTitles ());
   [freqPopUp setTarget:self];
   [freqPopUp setAction:@selector (enabledChanged:)];
   NSMutableArray *times = [NSMutableArray array];
   int h;
   for (h = 0; h < 24; h++)
     [times addObject:[NSString stringWithFormat:@"%02d:00", h]];
-  atPopUp = FVRewindPopUp (v, NSMakeRect (326, y - 2, 90, 26), times);
-  y -= 36;
-  [v addSubview:FVRewindLabel (NSMakeRect (20, y, 120, 22), @"Keep for:")];
-  keepPopUp = FVRewindPopUp (v, NSMakeRect (148, y - 2, 170, 26), FVKeepTitles ());
-  y -= 22;
-  NSTextField *hint = FVRewindLabel (NSMakeRect (148, y, 300, 18),
+  atPopUp = FVRewindPopUp (v, FVRectFromTop (height, x + 170 + FVButtonGap, top, 90,
+                                             FVFieldHeight),
+                           times);
+  top += FVFieldHeight + FVStackGap;
+  [v addSubview:FVRewindLabel (FVRectFromTop (height, FVMargin, top, labelWidth, FVFieldHeight),
+                               @"Keep for:")];
+  keepPopUp = FVRewindPopUp (v, FVRectFromTop (height, x, top, 170, FVFieldHeight),
+                             FVKeepTitles ());
+  top += FVFieldHeight + FVLabelGap;
+  NSTextField *hint = FVRewindLabel (FVRectFromTop (height, x, top, width - FVMargin - x, 18),
                                      @"Older snapshots are removed automatically.");
   [hint setTextColor:[NSColor secondaryLabelColor]];
   [hint setFont:[NSFont systemFontOfSize:[NSFont smallSystemFontSize]]];
   [v addSubview:hint];
-  y -= 32;
-  thinBox = FVRewindCheckbox (v, NSMakeRect (146, y, 310, 22),
+  top += 18 + FVGroupGap;
+  thinBox = FVRewindCheckbox (v, FVRectFromTop (height, x - 2, top, 310, FVCheckHeight),
                               @"After 2 days, keep one a day");
-  y -= 26;
-  beforeBox = FVRewindCheckbox (v, NSMakeRect (146, y, 310, 22),
+  top += FVCheckSpacing;
+  beforeBox = FVRewindCheckbox (v, FVRectFromTop (height, x - 2, top, 310, FVCheckHeight),
                                 @"Take one before each system update");
-  y -= 26;
-  lowBox = FVRewindCheckbox (v, NSMakeRect (146, y, 310, 22),
+  top += FVCheckSpacing;
+  lowBox = FVRewindCheckbox (v, FVRectFromTop (height, x - 2, top, 310, FVCheckHeight),
                              @"When space runs low, remove the oldest");
-  y -= 30;
-  NSTextField *where = FVRewindLabel (NSMakeRect (20, y, 430, 18),
+  top += FVCheckHeight + FVGroupGap;
+  NSTextField *where = FVRewindLabel (FVRectFromTop (height, FVMargin, top, inner, 18),
       [NSString stringWithFormat:@"Snapshots are kept on %@, in your home folder's dataset.",
                                  [self sourceName]]);
   [where setTextColor:[NSColor secondaryLabelColor]];
   [where setFont:[NSFont systemFontOfSize:[NSFont smallSystemFontSize]]];
   [v addSubview:where];
 
-  NSButton *now = AUTORELEASE ([[NSButton alloc] initWithFrame:NSMakeRect (16, 14, 160, 28)]);
+  /* Take Snapshot Now at the left; Cancel and Save Schedule, the default,
+     at the right. */
+  NSButton *now = AUTORELEASE ([[NSButton alloc]
+      initWithFrame:NSMakeRect (FVMargin, FVBottomMargin, 160, FVButtonHeight)]);
   [now setTitle:@"Take Snapshot Now"];
   [now setTarget:self];
   [now setAction:@selector (takeSnapshotNow:)];
   [v addSubview:now];
-  NSButton *cancel = AUTORELEASE ([[NSButton alloc] initWithFrame:NSMakeRect (238, 14, 96, 28)]);
+  CGFloat saveX = width - FVMargin - 112;
+  NSButton *cancel = AUTORELEASE ([[NSButton alloc]
+      initWithFrame:NSMakeRect (saveX - FVButtonGap - FVButtonMinWidth, FVBottomMargin,
+                                FVButtonMinWidth, FVButtonHeight)]);
   [cancel setTitle:@"Cancel"];
   [cancel setKeyEquivalent:@"\e"];
   [cancel setTarget:self];
   [cancel setAction:@selector (cancelSchedule:)];
   [v addSubview:cancel];
-  NSButton *save = AUTORELEASE ([[NSButton alloc] initWithFrame:NSMakeRect (342, 14, 112, 28)]);
+  NSButton *save = AUTORELEASE ([[NSButton alloc]
+      initWithFrame:NSMakeRect (saveX, FVBottomMargin, 112, FVButtonHeight)]);
   [save setTitle:@"Save Schedule"];
   [save setKeyEquivalent:@"\r"];
   [save setTarget:self];

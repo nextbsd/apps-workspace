@@ -25,6 +25,7 @@
 #import "FVDesktop.h"
 #import "FVBackgroundSettings.h"
 #import "FVDockSettings.h"
+#import "FVMetrics.h"
 #include <unistd.h>
 
 /* Preferences' tabs are laid out at full height, from the top and from
@@ -32,7 +33,7 @@
    out when the tab gets shorter: one near the bottom (a note) stays at
    the bottom, one that spans the tab (Background's list) stretches, and
    the rest stay at the top. It returns the height the tab needs. */
-static const CGFloat FVTabBottomBand = 60;
+static const CGFloat FVTabBottomBand = 80;
 static const CGFloat FVTabListMinHeight = 260;
 
 static CGFloat
@@ -539,7 +540,8 @@ FVMigrateFileViewerDefaults (void)
   if (!preferencesPanel)
     {
       preferencesPanel = [[NSPanel alloc]
-          initWithContentRect:NSMakeRect (0, 0, 540, 724)
+          initWithContentRect:NSMakeRect (0, 0, 520 + 2 * FVMargin,
+                                          704 + FVTabTopMargin + FVBottomMargin)
                     styleMask:NSTitledWindowMask | NSClosableWindowMask
                       backing:NSBackingStoreBuffered defer:NO];
       [preferencesPanel setTitle:@"Preferences"];
@@ -549,20 +551,25 @@ FVMigrateFileViewerDefaults (void)
          size, behavior and status extras. Background: the desktop
          background's module. */
       NSTabView *tabs = AUTORELEASE ([[NSTabView alloc]
-          initWithFrame:NSMakeRect (10, 10, 520, 704)]);
+          initWithFrame:NSMakeRect (FVMargin, FVBottomMargin, 520, 704)]);
       [tabs setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable];
       [[preferencesPanel contentView] addSubview:tabs];
       NSRect page = [tabs contentRect];
       page.origin = NSZeroPoint;
       NSView *general = AUTORELEASE ([[NSView alloc] initWithFrame:page]);
       CGFloat top = NSHeight (page);
-      thumbnailCheckbox = [[NSButton alloc] initWithFrame:NSMakeRect (20, top - 44, 390, 28)];
+      thumbnailCheckbox = [[NSButton alloc]
+          initWithFrame:NSMakeRect (FVBoxInset, top - FVBoxInset - FVCheckHeight,
+                                    390, FVCheckHeight)];
       [thumbnailCheckbox setButtonType:NSSwitchButton];
       [thumbnailCheckbox setTitle:@"Show thumbnails"];
       [thumbnailCheckbox setTarget:self];
       [thumbnailCheckbox setAction:@selector (toggleThumbnails:)];
       [general addSubview:thumbnailCheckbox];
-      hiddenFilesCheckbox = [[NSButton alloc] initWithFrame:NSMakeRect (20, top - 84, 390, 28)];
+      hiddenFilesCheckbox = [[NSButton alloc]
+          initWithFrame:NSMakeRect (FVBoxInset,
+                                    top - FVBoxInset - FVCheckSpacing - FVCheckHeight,
+                                    390, FVCheckHeight)];
       [hiddenFilesCheckbox setButtonType:NSSwitchButton];
       [hiddenFilesCheckbox setTitle:@"Show hidden files and directories"];
       [hiddenFilesCheckbox setTarget:self];
@@ -571,7 +578,7 @@ FVMigrateFileViewerDefaults (void)
       [[NSNotificationCenter defaultCenter] addObserver:self
           selector:@selector (hiddenFilesPreferencesChanged:) name:@"FVHiddenFilesChanged" object:nil];
       NSTextField *label = AUTORELEASE ([[NSTextField alloc]
-          initWithFrame:NSMakeRect (24, 12, 380, 24)]);
+          initWithFrame:NSMakeRect (FVBoxInset, FVBoxInset, 380, FVFieldHeight)]);
       [label setStringValue:@"Changes apply to all open windows."];
       [label setEditable:NO];
       [label setSelectable:NO];

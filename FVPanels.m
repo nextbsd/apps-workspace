@@ -19,6 +19,7 @@
 
 #import "FVPanels.h"
 #import "FVLauncher.h"
+#import "FVMetrics.h"
 
 /* Escape presses the panel's Cancel button, even while a text field edits. */
 @implementation FVDialogPanel
@@ -127,7 +128,11 @@ FVPanelLabel (NSRect frame, NSString *text, NSFont *font)
   return field;
 }
 
-static const CGFloat FVProgressRowHeight = 92, FVProgressWidth = 480;
+/* A row: the title, the bar with Stop beside it, the detail line; each
+   row has the window's margins (nextbsd/nextbsd#871). */
+static const CGFloat FVProgressWidth = 480;
+#define FVProgressRowHeight (FVTopMargin + FVFieldHeight + FVLabelGap + FVButtonHeight \
+                             + FVLabelGap + 20 + FVBottomMargin)
 /* Quick operations finish before the panel would appear. */
 static const NSTimeInterval FVProgressDelay = .6;
 
@@ -272,23 +277,35 @@ FVItemsPhrase (NSArray *sources)
   row->owner = owner;
   row->view = [[NSView alloc] initWithFrame:NSMakeRect (0, 0, FVProgressWidth,
                                                          FVProgressRowHeight)];
-  CGFloat inner = FVProgressWidth - 36;
-  row->title = FVPanelLabel (NSMakeRect (18, 58, inner, 22), text,
+  CGFloat inner = FVProgressWidth - 2 * FVMargin;
+  CGFloat top = FVTopMargin;
+  row->title = FVPanelLabel (FVRectFromTop (FVProgressRowHeight, FVMargin, top, inner,
+                                            FVFieldHeight),
+                             text,
                              [NSFont boldSystemFontOfSize:[NSFont systemFontSize]]);
   [row->view addSubview:row->title];
   row->bar = AUTORELEASE ([[NSProgressIndicator alloc]
-      initWithFrame:NSMakeRect (18, 36, inner - 92, 16)]);
+      initWithFrame:FVRectFromTop (FVProgressRowHeight, FVMargin,
+                                   top + FVFieldHeight + FVLabelGap + 2,
+                                   inner - FVButtonMinWidth - FVButtonGap, 16)]);
   [row->bar setIndeterminate:YES];
   [row->bar setMinValue:0];
   [row->bar setMaxValue:1];
   [row->view addSubview:row->bar];
   row->stop = AUTORELEASE ([[NSButton alloc]
-      initWithFrame:NSMakeRect (FVProgressWidth - 18 - 80, 30, 80, 28)]);
+      initWithFrame:FVRectFromTop (FVProgressRowHeight,
+                                   FVProgressWidth - FVMargin - FVButtonMinWidth,
+                                   top + FVFieldHeight + FVLabelGap,
+                                   FVButtonMinWidth, FVButtonHeight)]);
   [row->stop setTitle:@"Stop"];
   [row->stop setTarget:owner];
   [row->stop setAction:@selector (stopOperation:)];
   [row->view addSubview:row->stop];
-  row->detail = FVPanelLabel (NSMakeRect (18, 8, inner, 20), @"Preparing…",
+  row->detail = FVPanelLabel (FVRectFromTop (FVProgressRowHeight, FVMargin,
+                                             top + FVFieldHeight + FVLabelGap
+                                             + FVButtonHeight + FVLabelGap,
+                                             inner, 20),
+                              @"Preparing…",
                               [NSFont systemFontOfSize:[NSFont smallSystemFontSize]]);
   [row->view addSubview:row->detail];
   [rows addObject:row];
@@ -418,6 +435,17 @@ FVConflictDescription (NSString *path, NSDictionary *attributes)
   return [NSString stringWithFormat:@"%@, %@", kind, FVSizeString ([attributes fileSize])];
 }
 
+/* The conflict panel, from the top: the heading (two lines), the question,
+   the two items side by side, the note, Apply to all, then the buttons. */
+static const CGFloat FVConflictWidth = 560;
+static const CGFloat FVConflictColumn = (560 - 2 * FVMargin - FVStackGap) / 2;
+static const CGFloat FVConflictItemsTop = FVTopMargin + 44 + FVLabelGap + FVFieldHeight
+                                          + FVGroupGap;
+static const CGFloat FVConflictHeight = FVTopMargin + 44 + FVLabelGap + FVFieldHeight
+                                        + FVGroupGap + 18 + FVLabelGap + 56 + FVGroupGap
+                                        + 36 + FVStackGap + FVCheckHeight + FVGroupGap
+                                        + FVButtonHeight + FVBottomMargin;
+
 @implementation FVConflictPanel
 
 /* One side of the comparison: a caption, the icon, then name, kind and size,
@@ -430,25 +458,30 @@ FVConflictDescription (NSString *path, NSDictionary *attributes)
 {
   NSView *content = [panel contentView];
   NSColor *color = FVDialogTextColor (panel);
-  CGFloat width = 252;
+  CGFloat width = FVConflictColumn;
+  CGFloat top = FVConflictItemsTop;
   NSFont *small = [NSFont systemFontOfSize:[NSFont smallSystemFontSize]];
-  NSTextField *label = FVPanelLabel (NSMakeRect (x, 214, width, 18),
+  NSTextField *label = FVPanelLabel (FVRectFromTop (FVConflictHeight, x, top, width, 18),
                                      newer ? [caption stringByAppendingString:@" — newer"] : caption,
                                      small);
   [label setTextColor:color];
   [content addSubview:label];
-  NSImageView *icon = AUTORELEASE ([[NSImageView alloc] initWithFrame:NSMakeRect (x, 150, 56, 56)]);
+  top += 18 + FVLabelGap;
+  NSImageView *icon = AUTORELEASE ([[NSImageView alloc]
+      initWithFrame:FVRectFromTop (FVConflictHeight, x, top, 56, 56)]);
   [icon setImage:[[NSWorkspace sharedWorkspace] iconForFile:path]];
   [icon setImageScaling:NSImageScaleProportionallyUpOrDown];
   [icon setEditable:NO];
   [content addSubview:icon];
-  CGFloat textX = x + 64, textWidth = width - 64;
-  NSTextField *name = FVPanelLabel (NSMakeRect (textX, 186, textWidth, 20), [path lastPathComponent],
+  CGFloat textX = x + 56 + FVLabelGap, textWidth = width - 56 - FVLabelGap;
+  NSTextField *name = FVPanelLabel (FVRectFromTop (FVConflictHeight, textX, top, textWidth, 20),
+                                    [path lastPathComponent],
                                     [NSFont boldSystemFontOfSize:[NSFont systemFontSize]]);
   [name setTextColor:color];
   [name setToolTip:path];
   [content addSubview:name];
-  NSTextField *kind = FVPanelLabel (NSMakeRect (textX, 166, textWidth, 18),
+  NSTextField *kind = FVPanelLabel (FVRectFromTop (FVConflictHeight, textX, top + 20,
+                                                   textWidth, 18),
                                     attributes ? FVConflictDescription (path, attributes)
                                                : @"Unavailable",
                                     small);
@@ -456,7 +489,9 @@ FVConflictDescription (NSString *path, NSDictionary *attributes)
   [content addSubview:kind];
   NSString *modified = [NSString stringWithFormat:@"Modified %@",
                                                   FVDateString ([attributes fileModificationDate])];
-  NSTextField *date = FVPanelLabel (NSMakeRect (textX, 146, textWidth, 18), modified, small);
+  NSTextField *date = FVPanelLabel (FVRectFromTop (FVConflictHeight, textX, top + 38,
+                                                   textWidth, 18),
+                                    modified, small);
   [date setTextColor:color];
   [date setToolTip:modified];
   [content addSubview:date];
@@ -470,7 +505,8 @@ FVConflictDescription (NSString *path, NSDictionary *attributes)
   if (!(self = [super init]))
     return nil;
   BOOL move = [kind isEqual:@"move"];
-  panel = [[FVDialogPanel alloc] initWithContentRect:NSMakeRect (0, 0, 560, 340)
+  panel = [[FVDialogPanel alloc] initWithContentRect:NSMakeRect (0, 0, FVConflictWidth,
+                                                                FVConflictHeight)
                                            styleMask:NSTitledWindowMask
                                              backing:NSBackingStoreBuffered
                                                defer:NO];
@@ -479,7 +515,8 @@ FVConflictDescription (NSString *path, NSDictionary *attributes)
   NSColor *color = FVDialogTextColor (panel);
   NSString *folder = [[destination stringByDeletingLastPathComponent] lastPathComponent];
   NSTextField *heading = FVPanelLabel (
-      NSMakeRect (20, 278, 520, 44),
+      FVRectFromTop (FVConflictHeight, FVMargin, FVTopMargin,
+                     FVConflictWidth - 2 * FVMargin, 44),
       [NSString stringWithFormat:@"An item named “%@” already exists in “%@”.",
                                  [destination lastPathComponent], folder],
       [NSFont boldSystemFontOfSize:15]);
@@ -488,7 +525,8 @@ FVConflictDescription (NSString *path, NSDictionary *attributes)
   [heading setTextColor:color];
   [content addSubview:heading];
   NSTextField *question = FVPanelLabel (
-      NSMakeRect (20, 250, 520, 22),
+      FVRectFromTop (FVConflictHeight, FVMargin, FVTopMargin + 44 + FVLabelGap,
+                     FVConflictWidth - 2 * FVMargin, FVFieldHeight),
       [NSString stringWithFormat:@"Do you want to replace it with the one you’re %@?",
                                  move ? @"moving" : @"copying"],
       [NSFont systemFontOfSize:[NSFont systemFontSize]]);
@@ -504,14 +542,16 @@ FVConflictDescription (NSString *path, NSDictionary *attributes)
          caption:@"Existing item"
       attributes:existing
            newer:order == NSOrderedDescending
-               x:20];
+               x:FVMargin];
   [self addItem:source
          caption:move ? @"Item you’re moving" : @"Item you’re copying"
       attributes:incoming
            newer:order == NSOrderedAscending
-               x:288];
+               x:FVMargin + FVConflictColumn + FVStackGap];
   NSTextField *note = FVPanelLabel (
-      NSMakeRect (20, 96, 520, 36),
+      FVRectFromTop (FVConflictHeight, FVMargin,
+                     FVConflictItemsTop + 18 + FVLabelGap + 56 + FVGroupGap,
+                     FVConflictWidth - 2 * FVMargin, 36),
       @"Replace keeps the old item beside the new one, named “Workspace replaced item…”. "
       @"Folders are replaced, not merged.",
       [NSFont systemFontOfSize:[NSFont smallSystemFontSize]]);
@@ -519,21 +559,27 @@ FVConflictDescription (NSString *path, NSDictionary *attributes)
   [[note cell] setLineBreakMode:NSLineBreakByWordWrapping];
   [note setTextColor:color];
   [content addSubview:note];
-  applyToAll = [[NSButton alloc] initWithFrame:NSMakeRect (18, 62, 260, 24)];
+  applyToAll = [[NSButton alloc]
+      initWithFrame:NSMakeRect (FVMargin, FVBottomMargin + FVButtonHeight + FVGroupGap,
+                                260, FVCheckHeight)];
   [applyToAll setButtonType:NSSwitchButton];
   [applyToAll setTitle:[NSString stringWithFormat:@"Apply to all (%lu more %@)",
                                                   (unsigned long)remaining,
                                                   remaining == 1 ? @"item" : @"items"]];
   if (remaining)
     [content addSubview:applyToAll];
-  /* Stop on the left; Skip, Keep Both (the default) and Replace on the right. */
+  /* Stop on the left; Skip, Replace and Keep Both, the default, at the
+     right. */
   NSArray *titles = [NSArray arrayWithObjects:@"Keep Both", @"Skip", @"Replace", @"Stop", nil];
-  CGFloat xs[] = { 330, 228, 442, 20 };
+  CGFloat right = FVConflictWidth - FVMargin - FVButtonMinWidth;
+  CGFloat xs[] = { right, right - 2 * (FVButtonMinWidth + FVButtonGap),
+                   right - (FVButtonMinWidth + FVButtonGap), FVMargin };
   NSUInteger i;
   for (i = 0; i < [titles count]; i++)
     {
       NSButton *button = AUTORELEASE ([[NSButton alloc]
-          initWithFrame:NSMakeRect (xs[i], 18, 98, 30)]);
+          initWithFrame:NSMakeRect (xs[i], FVBottomMargin, FVButtonMinWidth,
+                                    FVButtonHeight)]);
       [button setTitle:[titles objectAtIndex:i]];
       [button setTag:i];
       [button setTarget:self];
@@ -665,13 +711,22 @@ FVApplicationName (NSString *application)
   [resetButton setHidden:saved == nil];
 }
 
+/* The Open With panel, from the top: the heading (two lines), the list,
+   Other…, Always open, the saved application with Reset, then Cancel and
+   Open; the list takes what the rest leaves. */
+static const CGFloat FVOpenWithWidth = 460, FVOpenWithHeight = 500;
+static const CGFloat FVOpenWithBelowList = FVStackGap + FVButtonHeight + FVStackGap
+                                           + FVCheckHeight + FVStackGap + FVButtonHeight
+                                           + FVGroupGap + FVButtonHeight + FVBottomMargin;
+
 - (id)initWithApplications:(NSArray *)recommended file:(NSString *)path
 {
   if (!(self = [super init]))
     return nil;
   file = [path copy];
   rows = [[NSMutableArray alloc] init];
-  panel = [[FVDialogPanel alloc] initWithContentRect:NSMakeRect (0, 0, 460, 500)
+  panel = [[FVDialogPanel alloc] initWithContentRect:NSMakeRect (0, 0, FVOpenWithWidth,
+                                                                FVOpenWithHeight)
                                            styleMask:NSTitledWindowMask
                                              backing:NSBackingStoreBuffered
                                                defer:NO];
@@ -680,7 +735,8 @@ FVApplicationName (NSString *application)
   NSView *content = [panel contentView];
   NSColor *color = FVDialogTextColor (panel);
   NSTextField *heading = FVPanelLabel (
-      NSMakeRect (20, 448, 420, 40),
+      FVRectFromTop (FVOpenWithHeight, FVMargin, FVTopMargin, FVOpenWithWidth - 2 * FVMargin,
+                     40),
       [NSString stringWithFormat:@"Choose an application to open “%@”.", [path lastPathComponent]],
       [NSFont boldSystemFontOfSize:15]);
   [[heading cell] setWraps:YES];
@@ -688,12 +744,14 @@ FVApplicationName (NSString *application)
   [heading setTextColor:color];
   [content addSubview:heading];
   NSScrollView *scroll = AUTORELEASE ([[NSScrollView alloc]
-      initWithFrame:NSMakeRect (20, 166, 420, 274)]);
+      initWithFrame:NSMakeRect (FVMargin, FVOpenWithBelowList, FVOpenWithWidth - 2 * FVMargin,
+                                FVOpenWithHeight - FVTopMargin - 40 - FVLabelGap
+                                - FVOpenWithBelowList)]);
   [scroll setHasVerticalScroller:YES];
   [scroll setBorderType:NSBezelBorder];
   table = [[NSTableView alloc] initWithFrame:[[scroll contentView] bounds]];
   NSTableColumn *column = AUTORELEASE ([[NSTableColumn alloc] initWithIdentifier:@"name"]);
-  [column setWidth:400];
+  [column setWidth:NSWidth ([[scroll contentView] bounds])];
   [column setEditable:NO];
   FVIconTextCell *cell = AUTORELEASE ([[FVIconTextCell alloc] initTextCell:@""]);
   [cell setEditable:NO];
@@ -710,38 +768,50 @@ FVApplicationName (NSString *application)
   [table setDoubleAction:@selector (openSelected:)];
   [scroll setDocumentView:table];
   [content addSubview:scroll];
-  NSButton *other = AUTORELEASE ([[NSButton alloc] initWithFrame:NSMakeRect (20, 128, 110, 30)]);
+  CGFloat y = FVOpenWithBelowList - FVStackGap - FVButtonHeight; /* the row's bottom */
+  NSButton *other = AUTORELEASE ([[NSButton alloc]
+      initWithFrame:NSMakeRect (FVMargin, y, 110, FVButtonHeight)]);
   [other setTitle:@"Other…"];
   [other setTarget:self];
   [other setAction:@selector (browse:)];
   [other setToolTip:@"Choose an application bundle that isn’t listed"];
   [content addSubview:other];
   NSString *extension = [[path pathExtension] lowercaseString];
-  always = [[NSButton alloc] initWithFrame:NSMakeRect (18, 94, 420, 24)];
+  y -= FVStackGap + FVCheckHeight;
+  always = [[NSButton alloc]
+      initWithFrame:NSMakeRect (FVMargin, y, FVOpenWithWidth - 2 * FVMargin, FVCheckHeight)];
   [always setButtonType:NSSwitchButton];
   [always setTitle:[extension length]
       ? [NSString stringWithFormat:@"Always open .%@ files with this application", extension]
       : @"Always open with this application"];
   [always setEnabled:[extension length] > 0];
   [content addSubview:always];
-  savedLabel = RETAIN (FVPanelLabel (NSMakeRect (20, 64, 330, 20), @"",
+  y -= FVStackGap + FVButtonHeight;
+  CGFloat right = FVOpenWithWidth - FVMargin - FVButtonMinWidth;
+  savedLabel = RETAIN (FVPanelLabel (NSMakeRect (FVMargin, y, right - FVButtonGap - FVMargin,
+                                                 20),
+                                     @"",
                                      [NSFont systemFontOfSize:[NSFont smallSystemFontSize]]));
   [savedLabel setTextColor:color];
   [content addSubview:savedLabel];
-  resetButton = [[NSButton alloc] initWithFrame:NSMakeRect (360, 58, 80, 28)];
+  resetButton = [[NSButton alloc]
+      initWithFrame:NSMakeRect (right, y, FVButtonMinWidth, FVButtonHeight)];
   [resetButton setTitle:@"Reset"];
   [resetButton setTarget:self];
   [resetButton setAction:@selector (reset:)];
   [resetButton setToolTip:@"Forget the saved application; Workspace will ask again"];
   [content addSubview:resetButton];
-  NSButton *cancel = AUTORELEASE ([[NSButton alloc] initWithFrame:NSMakeRect (238, 16, 96, 30)]);
+  NSButton *cancel = AUTORELEASE ([[NSButton alloc]
+      initWithFrame:NSMakeRect (right - FVButtonGap - FVButtonMinWidth, FVBottomMargin,
+                                FVButtonMinWidth, FVButtonHeight)]);
   [cancel setTitle:@"Cancel"];
   [cancel setTag:1];
   [cancel setKeyEquivalent:@"\e"];
   [cancel setTarget:self];
   [cancel setAction:@selector (choose:)];
   [content addSubview:cancel];
-  openButton = [[NSButton alloc] initWithFrame:NSMakeRect (344, 16, 96, 30)];
+  openButton = [[NSButton alloc]
+      initWithFrame:NSMakeRect (right, FVBottomMargin, FVButtonMinWidth, FVButtonHeight)];
   [openButton setTitle:@"Open"];
   [openButton setTag:0];
   [openButton setKeyEquivalent:@"\r"];
