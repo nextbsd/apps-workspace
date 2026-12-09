@@ -82,11 +82,65 @@
   return NSMakeRect (tile.origin.x + 4, tile.origin.y + tileSize * .48 + 12, tileSize - 8, 24);
 }
 
+/*
+ * A name is shown on up to two lines, wrapped at its words, as the Finder
+ * shows it ("Safari Web" over "Browser.app"), and whole once its icon is
+ * selected (nextbsd/nextbsd#874). Before, an unselected name was one line
+ * cut in the middle. A name too long for two lines loses its middle: the
+ * start and the extension stay readable.
+ */
+- (NSString *)labelForName:(NSString *)name attributes:(NSDictionary *)attrs
+{
+  static NSMutableDictionary *fitted = nil;
+  NSString *known;
+  NSSize box = NSMakeSize (tileSize - 10, 100000);
+  NSStringDrawingOptions options
+      = NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingUsesFontLeading;
+  CGFloat twoLines;
+  NSUInteger length = [name length], low, high;
+
+  if (fitted == nil)
+    fitted = [[NSMutableDictionary alloc] init];
+  known = [fitted objectForKey:name];
+  if (known != nil)
+    return known;
+  if ([fitted count] > 4000)
+    [fitted removeAllObjects];
+  twoLines = ceil ([@"Ag\nAg" boundingRectWithSize:box options:options attributes:attrs].size.height) + 1;
+  if (length < 3
+      || ceil ([name boundingRectWithSize:box options:options attributes:attrs].size.height) <= twoLines)
+    {
+      [fitted setObject:name forKey:name];
+      return name;
+    }
+  /* The most characters that fit, kept from both ends. */
+  low = 2;
+  high = length - 1;
+  known = name;
+  while (low <= high)
+    {
+      NSUInteger keep = (low + high) / 2, head = (keep + 1) / 2, tail = keep - head;
+      NSString *candidate = [NSString stringWithFormat:@"%@\u2026%@",
+          [name substringToIndex:head], [name substringFromIndex:length - tail]];
+
+      if (ceil ([candidate boundingRectWithSize:box options:options attributes:attrs].size.height)
+          <= twoLines)
+        {
+          known = candidate;
+          low = keep + 1;
+        }
+      else
+        high = keep - 1;
+    }
+  [fitted setObject:known forKey:name];
+  return known;
+}
+
 - (NSDictionary *)labelAttributesForSelection:(BOOL)selected
 {
   NSMutableParagraphStyle *style = AUTORELEASE ([[NSMutableParagraphStyle alloc] init]);
   [style setAlignment:NSCenterTextAlignment];
-  [style setLineBreakMode:selected ? NSLineBreakByWordWrapping : NSLineBreakByTruncatingMiddle];
+  [style setLineBreakMode:NSLineBreakByWordWrapping];
   return [NSDictionary dictionaryWithObjectsAndKeys:
       [NSFont systemFontOfSize:[NSFont systemFontSize]], NSFontAttributeName,
       selected ? [NSColor selectedControlTextColor] : FVViewerTextColor (),
@@ -203,7 +257,9 @@
           respectFlipped:YES
                    hints:nil];
       NSDictionary *attrs = [self labelAttributesForSelection:selected];
-      [[item name] drawInRect:NSMakeRect (tile.origin.x + 5, tile.origin.y + size + 15,
+      NSString *label = selected ? [item name]
+                                 : [self labelForName:[item name] attributes:attrs];
+      [label drawInRect:NSMakeRect (tile.origin.x + 5, tile.origin.y + size + 15,
                                           tileSize - 10, tile.size.height - size - 17)
                withAttributes:attrs];
     }
