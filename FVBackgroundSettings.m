@@ -20,6 +20,7 @@
 #import "FVBackgroundSettings.h"
 #import "FVBackground.h"
 #import "FVDesktopSettings.h"
+#import "FVMetrics.h"
 
 /* Solid Color's colours, by appearance. The names are what the module
    keeps (SolidColorDark, SolidColorLight) and what it draws: keep them in
@@ -175,12 +176,17 @@ FVBackgroundLabel (NSRect frame, NSString *text)
   if ((self = [super init]) == nil)
     return nil;
   view = [[NSView alloc] initWithFrame:frame];
-  CGFloat top = NSHeight (frame) - 20;
+  CGFloat top = NSHeight (frame) - FVBoxInset;
+  /* The note at the bottom, two lines; the list down to it. */
+  CGFloat noteHeight = 36;
+  CGFloat listBottom = FVBoxInset + noteHeight + FVStackGap;
 
-  [view addSubview:FVBackgroundLabel (NSMakeRect (20, top - 22, 220, 22),
+  [view addSubview:FVBackgroundLabel (NSMakeRect (FVBoxInset, top - FVFieldHeight, 220,
+                                                  FVFieldHeight),
                                       @"Desktop background:")];
   NSScrollView *scroll = AUTORELEASE ([[NSScrollView alloc]
-      initWithFrame:NSMakeRect (20, 56, 220, top - 22 - 56 - 4)]);
+      initWithFrame:NSMakeRect (FVBoxInset, listBottom, 220,
+                                top - FVFieldHeight - FVLabelGap - listBottom)]);
   [scroll setHasVerticalScroller:YES];
   [scroll setBorderType:NSBezelBorder];
   moduleTable = [[NSTableView alloc] initWithFrame:[[scroll contentView] bounds]];
@@ -195,42 +201,58 @@ FVBackgroundLabel (NSRect frame, NSString *text)
   [scroll setDocumentView:moduleTable];
   [view addSubview:scroll];
 
-  CGFloat x = 262, width = NSWidth (frame) - x - 20;
-  [view addSubview:FVBackgroundLabel (NSMakeRect (x, top - 22, width, 22), @"Speed:")];
-  speedSlider = [[NSSlider alloc] initWithFrame:NSMakeRect (x, top - 50, width, 22)];
+  /* The second column, a group's gap from the list. */
+  CGFloat x = FVBoxInset + 220 + FVMargin, width = NSWidth (frame) - x - FVBoxInset;
+  CGFloat y = top - FVFieldHeight; /* the bottom of the row laid out */
+  CGFloat tick = 14; /* a slider's end labels, in the 10-point font */
+  [view addSubview:FVBackgroundLabel (NSMakeRect (x, y, width, FVFieldHeight), @"Speed:")];
+  y -= FVLabelGap + FVFieldHeight;
+  speedSlider = [[NSSlider alloc] initWithFrame:NSMakeRect (x, y, width, FVFieldHeight)];
   /* Faster to the right: the slider runs over the negated delay. */
   [speedSlider setMinValue:-FVSlowestFrames];
   [speedSlider setMaxValue:-FVFastestFrames];
   [speedSlider setTarget:self];
   [speedSlider setAction:@selector (chooseSpeed:)];
   [view addSubview:speedSlider];
-  [view addSubview:FVBackgroundLabel (NSMakeRect (x, top - 72, 60, 18), @"Slow")];
-  NSTextField *fast = FVBackgroundLabel (NSMakeRect (x + width - 60, top - 72, 60, 18), @"Fast");
+  y -= tick;
+  NSTextField *slow = FVBackgroundLabel (NSMakeRect (x, y, 60, tick), @"Slow");
+  [slow setFont:[NSFont systemFontOfSize:10]];
+  [view addSubview:slow];
+  NSTextField *fast = FVBackgroundLabel (NSMakeRect (x + width - 60, y, 60, tick), @"Fast");
+  [fast setFont:[NSFont systemFontOfSize:10]];
   [fast setAlignment:NSRightTextAlignment];
   [view addSubview:fast];
 
-  everyDisplayCheckbox = [[NSButton alloc] initWithFrame:NSMakeRect (x, top - 112, width, 24)];
+  y -= FVGroupGap + FVCheckHeight;
+  everyDisplayCheckbox = [[NSButton alloc]
+      initWithFrame:NSMakeRect (x, y, width, FVCheckHeight)];
   [everyDisplayCheckbox setButtonType:NSSwitchButton];
   [everyDisplayCheckbox setTitle:@"Show on every display"];
   [everyDisplayCheckbox setTarget:self];
   [everyDisplayCheckbox setAction:@selector (chooseEveryDisplay:)];
   [view addSubview:everyDisplayCheckbox];
 
-  optionsButton = [[NSButton alloc] initWithFrame:NSMakeRect (x, top - 152, 140, 28)];
+  y -= FVStackGap;
+  optionsButton = [[NSButton alloc]
+      initWithFrame:NSMakeRect (x, y - FVButtonHeight, 140, FVButtonHeight)];
   [optionsButton setTitle:@"Options…"];
   [optionsButton setTarget:self];
   [optionsButton setAction:@selector (showOptions:)];
   [view addSubview:optionsButton];
 
   /* Solid Color: its colours in place of Options. */
-  colorLabel = RETAIN (FVBackgroundLabel (NSMakeRect (x, top - 150, width, 20), @"Color:"));
+  y -= FVFieldHeight;
+  colorLabel = RETAIN (FVBackgroundLabel (NSMakeRect (x, y, width, FVFieldHeight),
+                                          @"Color:"));
   [view addSubview:colorLabel];
   colorCircles = [[FVColorCircles alloc]
-      initWithFrame:NSMakeRect (x - FVRing, top - 188, width + FVRing, FVCircle + 2 * FVRing)];
+      initWithFrame:NSMakeRect (x - FVRing, y - FVLabelGap - (FVCircle + 2 * FVRing),
+                                width + FVRing, FVCircle + 2 * FVRing)];
+  y -= FVLabelGap + FVCircle + 2 * FVRing + FVFieldHeight;
   [colorCircles setTarget:self];
   [colorCircles setAction:@selector (chooseColor:)];
   [view addSubview:colorCircles];
-  colorName = RETAIN (FVBackgroundLabel (NSMakeRect (x, top - 212, width, 18), @""));
+  colorName = RETAIN (FVBackgroundLabel (NSMakeRect (x, y, width, FVFieldHeight), @""));
   [view addSubview:colorName];
   /* Dark or Light changes the colours on offer. */
   [[NSDistributedNotificationCenter defaultCenter]
@@ -239,7 +261,9 @@ FVBackgroundLabel (NSRect frame, NSString *text)
              name:FVDesktopSettingsChangedNotification
            object:nil];
 
-  [view addSubview:FVBackgroundLabel (NSMakeRect (20, 8, NSWidth (frame) - 40, 36),
+  [view addSubview:FVBackgroundLabel (NSMakeRect (FVBoxInset, FVBoxInset,
+                                                  NSWidth (frame) - 2 * FVBoxInset,
+                                                  noteHeight),
                                       @"Backgrounds are InnerSpace modules, installed in\n"
                                       @"Library/InnerSpace. Changes apply at once.")];
   return self;

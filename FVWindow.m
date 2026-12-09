@@ -29,6 +29,7 @@
 #import "FVPanels.h"
 #import "FVInspector.h"
 #import "FVEject.h"
+#import "FVMetrics.h"
 #include <sys/statvfs.h>
 #include <sys/stat.h>
 #ifndef __linux__
@@ -324,7 +325,8 @@ FVLabel (NSRect frame, NSString *text)
 static NSButton *
 FVButton (NSView *view, NSString *title, SEL action, id target, CGFloat x, CGFloat width)
 {
-  NSButton *button = AUTORELEASE ([[NSButton alloc] initWithFrame:NSMakeRect (x, 0, width, 30)]);
+  NSButton *button = AUTORELEASE ([[NSButton alloc]
+      initWithFrame:NSMakeRect (x, 0, width, FVButtonHeight)]);
   [button setTitle:title];
   [button setTarget:target];
   [button setAction:action];
@@ -684,17 +686,27 @@ static NSString *const FVGoRecentsKey = @"GoToFolderRecents";
   if ((self = [super init]))
     {
       base = [folder copy];
-      panel = [[FVDialogPanel alloc] initWithContentRect:NSMakeRect (0, 0, 520, 150)
+      /* From the top: the label, the field, the message line, then
+         Cancel and Go (nextbsd/nextbsd#871). */
+      CGFloat width = 520, inner = width - 2 * FVMargin;
+      CGFloat height = FVTopMargin + 3 * FVFieldHeight + 2 * FVLabelGap + FVGroupGap
+                       + FVButtonHeight + FVBottomMargin;
+      CGFloat top = FVTopMargin;
+      panel = [[FVDialogPanel alloc] initWithContentRect:NSMakeRect (0, 0, width, height)
                                                styleMask:NSTitledWindowMask
                                                  backing:NSBackingStoreBuffered
                                                    defer:NO];
       [panel setTitle:@"Go to Folder"];
       NSView *content = [panel contentView];
-      NSTextField *label = FVLabel (NSMakeRect (18, 112, 484, 22), @"Go to the folder:");
+      NSTextField *label = FVLabel (FVRectFromTop (height, FVMargin, top, inner, FVFieldHeight),
+                                    @"Go to the folder:");
+      top += FVFieldHeight + FVLabelGap;
       [label setSelectable:NO];
       [label setTextColor:FVDialogTextColor (panel)];
       [content addSubview:label];
-      field = [[NSComboBox alloc] initWithFrame:NSMakeRect (18, 80, 484, 28)];
+      field = [[NSComboBox alloc]
+          initWithFrame:FVRectFromTop (height, FVMargin, top, inner, FVFieldHeight)];
+      top += FVFieldHeight + FVLabelGap;
       [field setCompletes:NO];
       [field setNumberOfVisibleItems:10];
       [field setStringValue:folder];
@@ -705,14 +717,18 @@ static NSString *const FVGoRecentsKey = @"GoToFolderRecents";
         if ([[recents objectAtIndex:i] isKindOfClass:[NSString class]])
           [field addItemWithObjectValue:[recents objectAtIndex:i]];
       [content addSubview:field];
-      problem = RETAIN (FVLabel (NSMakeRect (18, 52, 484, 22), @""));
+      problem = RETAIN (FVLabel (FVRectFromTop (height, FVMargin, top, inner, FVFieldHeight),
+                                 @""));
       [problem setSelectable:NO];
       [content addSubview:problem];
-      NSButton *cancel = FVButton (content, @"Cancel", @selector (cancel:), self, 298, 100);
-      [cancel setFrameOrigin:NSMakePoint (298, 14)];
+      CGFloat right = width - FVMargin - FVButtonMinWidth;
+      NSButton *cancel = FVButton (content, @"Cancel", @selector (cancel:), self,
+                                   right - FVButtonGap - FVButtonMinWidth, FVButtonMinWidth);
+      [cancel setFrameOrigin:NSMakePoint (right - FVButtonGap - FVButtonMinWidth,
+                                          FVBottomMargin)];
       [cancel setKeyEquivalent:@"\e"];
-      NSButton *go = FVButton (content, @"Go", @selector (go:), self, 402, 100);
-      [go setFrameOrigin:NSMakePoint (402, 14)];
+      NSButton *go = FVButton (content, @"Go", @selector (go:), self, right, FVButtonMinWidth);
+      [go setFrameOrigin:NSMakePoint (right, FVBottomMargin)];
       [go setKeyEquivalent:@"\r"];
     }
   return self;

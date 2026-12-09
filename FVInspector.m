@@ -21,6 +21,7 @@
 #import "FVWindow.h"
 #import "FVOperations.h"
 #import "FVPanels.h"
+#import "FVMetrics.h"
 #include <sys/stat.h>
 #include <pwd.h>
 #include <grp.h>
@@ -103,7 +104,19 @@ FVInspectorLabel (NSView *view, NSRect frame, NSString *text, BOOL bold)
   return field;
 }
 
-static const CGFloat FVInspectorWidth = 380, FVInspectorHeight = 520;
+/* Laid out from the top (nextbsd/nextbsd#871): the icon, five lines,
+   ownership, the permissions grid, its note, then Revert and Apply 20
+   from the bottom; the height is what that takes. */
+static const CGFloat FVInspectorWidth = 380, FVInspectorHeight = 540;
+/* The lines of small print: Size, Location and so on. */
+static const CGFloat FVInspectorLine = 24;
+
+/* A frame given by its distance from the panel's top. */
+static NSRect
+FVInspectorRect (CGFloat x, CGFloat top, CGFloat width, CGFloat height)
+{
+  return NSMakeRect (x, FVInspectorHeight - top - height, width, height);
+}
 
 @implementation FVInspector
 
@@ -138,81 +151,107 @@ static const CGFloat FVInspectorWidth = 380, FVInspectorHeight = 520;
   [panel setFloatingPanel:YES];
   NSView *content = [panel contentView];
   NSColor *color = FVDialogTextColor (panel);
-  CGFloat top = FVInspectorHeight;
-  icon = [[NSImageView alloc] initWithFrame:NSMakeRect (16, top - 80, 64, 64)];
+  /* Laid out from the top down: "top" is a distance from the top. */
+  CGFloat top = FVTopMargin;
+  CGFloat labelX = FVMargin, labelWidth = 72;
+  CGFloat valueX = labelX + labelWidth + FVLabelGap;
+  CGFloat valueWidth = FVInspectorWidth - FVMargin - valueX;
+  icon = [[NSImageView alloc] initWithFrame:FVInspectorRect (FVMargin, top, 64, 64)];
   [icon setImageScaling:NSImageScaleProportionallyUpOrDown];
   [icon setEditable:NO];
   [content addSubview:icon];
-  nameField = [[NSTextField alloc] initWithFrame:NSMakeRect (92, top - 48, 272, 26)];
+  /* The name and kind beside the icon, as an alert's title and message. */
+  CGFloat textX = FVMargin + 64 + FVBoxInset;
+  nameField = [[NSTextField alloc]
+      initWithFrame:FVInspectorRect (textX, top, FVInspectorWidth - FVMargin - textX,
+                                     FVFieldHeight)];
   [nameField setTarget:self];
   [nameField setAction:@selector (rename:)];
   [nameField setToolTip:@"Type a new name and press Return to rename."];
   [content addSubview:nameField];
-  kindLabel = RETAIN (FVInspectorLabel (content, NSMakeRect (94, top - 74, 270, 20), @"", NO));
+  kindLabel = RETAIN (FVInspectorLabel (content,
+      FVInspectorRect (textX + 2, top + FVFieldHeight + FVLabelGap,
+                       FVInspectorWidth - FVMargin - textX - 2, 20), @"", NO));
   [kindLabel setTextColor:color];
+  top += 64 + FVGroupGap;
 
+  /* One line each, small print. */
   values = [[NSMutableDictionary alloc] init];
   NSArray *rows = [NSArray arrayWithObjects:@"Size", @"Location", @"Created", @"Modified",
                                             @"Link to", nil];
-  CGFloat y = top - 120;
   NSUInteger i;
-  for (i = 0; i < [rows count]; i++, y -= 24)
+  for (i = 0; i < [rows count]; i++, top += FVInspectorLine)
     {
       NSString *title = [rows objectAtIndex:i];
-      NSTextField *label = FVInspectorLabel (content, NSMakeRect (12, y, 84, 20),
+      NSTextField *label = FVInspectorLabel (content,
+                                             FVInspectorRect (labelX, top, labelWidth, 20),
                                              [title stringByAppendingString:@":"], YES);
       [label setAlignment:NSRightTextAlignment];
       [label setTextColor:color];
-      NSTextField *value = FVInspectorLabel (content, NSMakeRect (104, y, 262, 20), @"", NO);
+      NSTextField *value = FVInspectorLabel (content,
+                                             FVInspectorRect (valueX, top, valueWidth, 20),
+                                             @"", NO);
       [value setTextColor:color];
       [values setObject:value forKey:title];
       [values setObject:label forKey:[title stringByAppendingString:@" label"]];
     }
 
-  y -= 18;
-  NSTextField *heading = FVInspectorLabel (content, NSMakeRect (16, y, 340, 20),
+  top += 20 - FVInspectorLine + FVGroupGap;
+  NSTextField *heading = FVInspectorLabel (content,
+                                           FVInspectorRect (FVMargin, top,
+                                                            FVInspectorWidth - 2 * FVMargin, 20),
                                            @"Ownership and Permissions", YES);
   [heading setTextColor:color];
-  y -= 34;
-  NSTextField *ownerLabel = FVInspectorLabel (content, NSMakeRect (12, y + 4, 84, 20), @"Owner:", YES);
+  top += 20 + FVLabelGap;
+  NSTextField *ownerLabel = FVInspectorLabel (content,
+                                              FVInspectorRect (labelX, top + 1, labelWidth, 20),
+                                              @"Owner:", YES);
   [ownerLabel setAlignment:NSRightTextAlignment];
   [ownerLabel setTextColor:color];
-  ownerPopUp = [[NSPopUpButton alloc] initWithFrame:NSMakeRect (104, y, 200, 26) pullsDown:NO];
+  ownerPopUp = [[NSPopUpButton alloc]
+      initWithFrame:FVInspectorRect (valueX, top, 200, FVFieldHeight) pullsDown:NO];
   [ownerPopUp setTarget:self];
   [ownerPopUp setAction:@selector (changed:)];
   [content addSubview:ownerPopUp];
-  y -= 32;
-  NSTextField *groupLabel = FVInspectorLabel (content, NSMakeRect (12, y + 4, 84, 20), @"Group:", YES);
+  top += FVFieldHeight + FVStackGap;
+  NSTextField *groupLabel = FVInspectorLabel (content,
+                                              FVInspectorRect (labelX, top + 1, labelWidth, 20),
+                                              @"Group:", YES);
   [groupLabel setAlignment:NSRightTextAlignment];
   [groupLabel setTextColor:color];
-  groupPopUp = [[NSPopUpButton alloc] initWithFrame:NSMakeRect (104, y, 200, 26) pullsDown:NO];
+  groupPopUp = [[NSPopUpButton alloc]
+      initWithFrame:FVInspectorRect (valueX, top, 200, FVFieldHeight) pullsDown:NO];
   [groupPopUp setTarget:self];
   [groupPopUp setAction:@selector (changed:)];
   [content addSubview:groupPopUp];
+  top += FVFieldHeight + FVGroupGap;
 
-  /* Read/Write/Execute for Owner, Group and Others, as NeXTSTEP's grid. */
-  y -= 34;
+  /* Read/Write/Execute for Owner, Group and Others, as NeXTSTEP's grid:
+     a checkbox line each. */
   NSArray *columns = [NSArray arrayWithObjects:@"Read", @"Write", @"Execute", nil];
   NSArray *classes = [NSArray arrayWithObjects:@"Owner", @"Group", @"Others", nil];
   for (i = 0; i < [columns count]; i++)
     {
-      NSTextField *label = FVInspectorLabel (content, NSMakeRect (104 + i * 80, y, 76, 20),
+      NSTextField *label = FVInspectorLabel (content,
+                                             FVInspectorRect (valueX + i * 80, top, 76, 20),
                                              [columns objectAtIndex:i], YES);
       [label setTextColor:color];
     }
+  top += 22;
   permissionBoxes = [[NSMutableArray alloc] init];
   NSUInteger row;
-  for (row = 0; row < [classes count]; row++)
+  for (row = 0; row < [classes count]; row++, top += FVCheckSpacing)
     {
-      y -= 26;
-      NSTextField *label = FVInspectorLabel (content, NSMakeRect (12, y + 2, 84, 20),
+      NSTextField *label = FVInspectorLabel (content,
+                                             FVInspectorRect (labelX, top, labelWidth, 20),
                                              [classes objectAtIndex:row], YES);
       [label setAlignment:NSRightTextAlignment];
       [label setTextColor:color];
       for (i = 0; i < [columns count]; i++)
         {
           NSButton *box = AUTORELEASE ([[NSButton alloc]
-              initWithFrame:NSMakeRect (110 + i * 80, y, 24, 24)]);
+              initWithFrame:FVInspectorRect (valueX + 6 + i * 80, top + 1,
+                                             FVCheckHeight, FVCheckHeight)]);
           [box setButtonType:NSSwitchButton];
           [box setTitle:@""];
           /* Bit for this class and right: owner read is 0400. */
@@ -225,20 +264,29 @@ static const CGFloat FVInspectorWidth = 380, FVInspectorHeight = 520;
           [permissionBoxes addObject:box];
         }
     }
-  y -= 44;
-  permissionNote = RETAIN (FVInspectorLabel (content, NSMakeRect (16, y, 350, 34), @"", NO));
+  top += 20 - FVCheckSpacing + FVGroupGap;
+  permissionNote = RETAIN (FVInspectorLabel (content,
+                                             FVInspectorRect (FVMargin, top,
+                                                              FVInspectorWidth - 2 * FVMargin,
+                                                              34),
+                                             @"", NO));
   [[permissionNote cell] setWraps:YES];
   [[permissionNote cell] setLineBreakMode:NSLineBreakByWordWrapping];
   [permissionNote setTextColor:color];
-  revertButton = [[NSButton alloc] initWithFrame:NSMakeRect (FVInspectorWidth - 220, 14, 96, 30)];
+  /* Apply, the default, at the right; Revert to its left. */
+  CGFloat buttonX = FVInspectorWidth - FVMargin - FVButtonMinWidth;
+  applyButton = [[NSButton alloc]
+      initWithFrame:NSMakeRect (buttonX, FVBottomMargin, FVButtonMinWidth, FVButtonHeight)];
+  [applyButton setTitle:@"Apply"];
+  [applyButton setTarget:self];
+  [applyButton setAction:@selector (apply:)];
+  revertButton = [[NSButton alloc]
+      initWithFrame:NSMakeRect (buttonX - FVButtonGap - FVButtonMinWidth, FVBottomMargin,
+                                FVButtonMinWidth, FVButtonHeight)];
   [revertButton setTitle:@"Revert"];
   [revertButton setTarget:self];
   [revertButton setAction:@selector (revert:)];
   [content addSubview:revertButton];
-  applyButton = [[NSButton alloc] initWithFrame:NSMakeRect (FVInspectorWidth - 114, 14, 96, 30)];
-  [applyButton setTitle:@"Apply"];
-  [applyButton setTarget:self];
-  [applyButton setAction:@selector (apply:)];
   [content addSubview:applyButton];
   [[NSNotificationCenter defaultCenter] addObserver:self
                                            selector:@selector (panelWillClose:)

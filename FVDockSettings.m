@@ -19,6 +19,7 @@
 
 #import "FVDockSettings.h"
 #import "FVBackground.h"
+#import "FVMetrics.h"
 
 static NSString *const FVDockDomain = @"Dock";
 static NSString *const FVSettingsChangedNotification = @"org.nextbsd.SettingsChanged";
@@ -149,72 +150,88 @@ FVDockLabel (NSRect frame, NSString *text)
   if ((self = [super init]) == nil)
     return nil;
   view = [[NSView alloc] initWithFrame:frame];
-  CGFloat y = NSHeight (frame) - 46;
-  CGFloat x = 176, width = NSWidth (frame) - x - 20;
+  /* y is the bottom of the row being laid out, from the top down. */
+  CGFloat y = NSHeight (frame) - FVBoxInset - FVFieldHeight;
+  CGFloat labelWidth = 152;
+  CGFloat x = FVBoxInset + labelWidth + FVLabelGap;
+  CGFloat width = NSWidth (frame) - x - FVBoxInset;
+  CGFloat tick = 14; /* a slider's end labels, in the 10-point font */
 
-  NSTextField *label = FVDockLabel (NSMakeRect (20, y, 148, 22), @"Size:");
+  NSTextField *label = FVDockLabel (NSMakeRect (FVBoxInset, y, labelWidth, FVFieldHeight),
+                                    @"Size:");
   [label setAlignment:NSRightTextAlignment];
   [view addSubview:label];
-  sizeSlider = [self sliderWithFrame:NSMakeRect (x, y, width, 22) min:0.5 max:1.5];
-  [view addSubview:FVDockLabel (NSMakeRect (x, y - 18, 60, 18), @"Small")];
-  NSTextField *large = FVDockLabel (NSMakeRect (x + width - 60, y - 18, 60, 18), @"Large");
+  sizeSlider = [self sliderWithFrame:NSMakeRect (x, y, width, FVFieldHeight) min:0.5 max:1.5];
+  NSTextField *smallLabel = FVDockLabel (NSMakeRect (x, y - tick, 60, tick), @"Small");
+  [smallLabel setFont:[NSFont systemFontOfSize:10]];
+  [view addSubview:smallLabel];
+  NSTextField *large = FVDockLabel (NSMakeRect (x + width - 60, y - tick, 60, tick), @"Large");
+  [large setFont:[NSFont systemFontOfSize:10]];
   [large setAlignment:NSRightTextAlignment];
   [view addSubview:large];
 
-  y -= 52;
+  y -= tick + FVStackGap + FVFieldHeight;
   magnifyCheckbox = [self checkboxWithTitle:@"Magnification:"
-                                      frame:NSMakeRect (20, y, 150, 24)
+                                      frame:NSMakeRect (FVBoxInset, y + 2, labelWidth,
+                                                        FVCheckHeight)
                                      action:@selector (choose:)];
-  magnifySlider = [self sliderWithFrame:NSMakeRect (x, y, width, 22) min:1.0 max:1.5];
+  magnifySlider = [self sliderWithFrame:NSMakeRect (x, y, width, FVFieldHeight)
+                                    min:1.0 max:1.5];
 
   /* The two sizes back to the Dock's own; magnification stays on or off. */
-  y -= 34;
-  resetButton = [[NSButton alloc] initWithFrame:NSMakeRect (x, y, 160, 26)];
+  y -= FVStackGap + FVButtonHeight;
+  resetButton = [[NSButton alloc] initWithFrame:NSMakeRect (x, y, 160, FVButtonHeight)];
   [resetButton setTitle:@"Restore Defaults"];
   [resetButton setTarget:self];
   [resetButton setAction:@selector (restoreSizes:)];
   [view addSubview:resetButton];
 
-  y -= 40;
-  label = FVDockLabel (NSMakeRect (20, y - 1, 148, 22), @"Dots:");
+  y -= FVGroupGap + FVFieldHeight;
+  label = FVDockLabel (NSMakeRect (FVBoxInset, y, labelWidth, FVFieldHeight), @"Dots:");
   [label setAlignment:NSRightTextAlignment];
   [view addSubview:label];
-  dotsPopUp = [[NSPopUpButton alloc] initWithFrame:NSMakeRect (x, y, width, 26) pullsDown:NO];
+  dotsPopUp = [[NSPopUpButton alloc] initWithFrame:NSMakeRect (x, y, width, FVFieldHeight)
+                                         pullsDown:NO];
   [dotsPopUp addItemWithTitle:@"Under open applications"];
   [dotsPopUp addItemWithTitle:@"Under applications not open"];
   [dotsPopUp setTarget:self];
   [dotsPopUp setAction:@selector (choose:)];
   [view addSubview:dotsPopUp];
 
-  y -= 36;
+  y -= FVStackGap + FVCheckHeight;
   bounceLaunchCheckbox = [self checkboxWithTitle:@"Animate opening applications"
-                                           frame:NSMakeRect (x, y, width, 24)
+                                           frame:NSMakeRect (x, y, width, FVCheckHeight)
                                           action:@selector (choose:)];
-  y -= 28;
+  y -= FVCheckSpacing;
   bounceAttentionCheckbox = [self checkboxWithTitle:@"Bounce when an application needs attention"
-                                              frame:NSMakeRect (x, y, width, 24)
+                                              frame:NSMakeRect (x, y, width, FVCheckHeight)
                                              action:@selector (choose:)];
-  y -= 28;
+  y -= FVCheckSpacing;
   singleClickCheckbox = [self checkboxWithTitle:@"Open applications with a single click"
-                                          frame:NSMakeRect (x, y, width, 24)
+                                          frame:NSMakeRect (x, y, width, FVCheckHeight)
                                          action:@selector (choose:)];
 
   /* Status extras: in the Dock, or in the menu bar in the Mac menu style. */
-  y -= 40;
-  NSTextField *heading = FVDockLabel (NSMakeRect (20, y, 300, 22), @"Status extras");
+  y -= FVGroupGap + FVFieldHeight;
+  NSTextField *heading = FVDockLabel (NSMakeRect (FVBoxInset, y, 300, FVFieldHeight),
+                                      @"Status extras");
   [heading setFont:[NSFont boldSystemFontOfSize:0]];
   [view addSubview:heading];
-  y -= 24;
-  [view addSubview:FVDockLabel (NSMakeRect (20, y, NSWidth (frame) - 40, 22),
+  y -= FVFieldHeight;
+  [view addSubview:FVDockLabel (NSMakeRect (FVBoxInset, y, NSWidth (frame) - 2 * FVBoxInset,
+                                            FVFieldHeight),
                                 @"Show in the Dock or menu bar:")];
+  y -= FVLabelGap;
   extraCheckboxes = [[NSMutableArray alloc] init];
   NSArray *extras = FVExtras ();
   NSUInteger i, rows = ([extras count] + 1) / 2;
-  CGFloat column = (NSWidth (frame) - 40) / 2;
+  CGFloat column = (NSWidth (frame) - 3 * FVBoxInset) / 2;
   for (i = 0; i < [extras count]; i++)
     {
       NSArray *extra = [extras objectAtIndex:i];
-      NSRect box = NSMakeRect (40 + (i / rows) * column, y - 26 * (i % rows + 1), column - 20, 24);
+      NSRect box = NSMakeRect (2 * FVBoxInset + (i / rows) * column,
+                               y - FVCheckHeight - FVCheckSpacing * (i % rows),
+                               column - FVBoxInset, FVCheckHeight);
       NSButton *checkbox = [self checkboxWithTitle:[extra objectAtIndex:1]
                                              frame:box
                                             action:@selector (chooseExtra:)];
