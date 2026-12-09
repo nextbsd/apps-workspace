@@ -1636,7 +1636,10 @@ FVClickStayedPut (NSEvent *down)
       [self fitToWidth];
       [self rebuildPlaces];
       [self navigate:value];
-      NSInteger savedMode = [[NSUserDefaults standardUserDefaults] integerForKey:@"ViewMode"];
+      /* A new account's first viewer shows icons, as a new Finder window
+         does (nextbsd/nextbsd#873); the view someone chose is kept. */
+      id savedValue = [[NSUserDefaults standardUserDefaults] objectForKey:@"ViewMode"];
+      NSInteger savedMode = savedValue != nil ? [savedValue integerValue] : 2;
       if (savedMode == 1)
         [self columnMode:nil];
       else if (savedMode == 2)
@@ -3884,7 +3887,11 @@ FVThumbnailKey (NSString *file)
   if (mode == 2)
     [table selectRowIndexes:[icons selection] byExtendingSelection:NO];
   mode = 0;
-  [[NSUserDefaults standardUserDefaults] setInteger:mode forKey:@"ViewMode"];
+  /* Only a view someone chose is remembered: Recents, Rewind and a search
+     switch to the list by themselves (sender nil), and used to leave the
+     list as every later window's view. */
+  if (sender != nil)
+    [[NSUserDefaults standardUserDefaults] setInteger:mode forKey:@"ViewMode"];
   [self updateModeButtons];
   [browser removeFromSuperview];
   [scroll setDocumentView:table];
@@ -3899,7 +3906,8 @@ FVThumbnailKey (NSString *file)
   if (!icons)
     icons = [[FVIconView alloc] initWithOwner:self];
   mode = 2;
-  [[NSUserDefaults standardUserDefaults] setInteger:mode forKey:@"ViewMode"];
+  if (sender != nil)
+    [[NSUserDefaults standardUserDefaults] setInteger:mode forKey:@"ViewMode"];
   [self updateModeButtons];
   [browser removeFromSuperview];
   /* GNUstep may defer releasing the old header clip view. Clear its document
@@ -3949,7 +3957,8 @@ FVThumbnailKey (NSString *file)
       [browser setDoubleAction:@selector (open:)];
     }
   mode = 1;
-  [[NSUserDefaults standardUserDefaults] setInteger:mode forKey:@"ViewMode"];
+  if (sender != nil)
+    [[NSUserDefaults standardUserDefaults] setInteger:mode forKey:@"ViewMode"];
   [self updateModeButtons];
   [scroll removeFromSuperview];
   [host addSubview:browser];
