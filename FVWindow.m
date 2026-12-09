@@ -2864,10 +2864,9 @@ FVClickStayedPut (NSEvent *down)
   [icons reload];
 }
 
-- (void)selectionChanged
+/* The status line's item and selection counts and free space. */
+- (void)showSelectionStatus
 {
-  [[FVInspector sharedInspector] viewerSelectionChanged:self];
-  [rewind viewerSelectionChanged];
   if (operation || [errors count])
     return;
   [self showListStatus:[NSString stringWithFormat:@"%lu items • %lu selected%@%@",
@@ -2877,6 +2876,13 @@ FVClickStayedPut (NSEvent *down)
                                                     searching ? [@" • Search root: "
                                                                     stringByAppendingString:path]
                                                               : @""]];
+}
+
+- (void)selectionChanged
+{
+  [[FVInspector sharedInspector] viewerSelectionChanged:self];
+  [rewind viewerSelectionChanged];
+  [self showSelectionStatus];
 }
 
 - (void)tableViewSelectionDidChange:(NSNotification *)note
@@ -4343,7 +4349,11 @@ FVThumbnailKey (NSString *file)
       [self refresh:nil];
     }
   else
-    [self selectionChanged];
+    /* Only the free space may be new. Telling the Inspector the selection
+       changed would make it follow whichever viewer checked its folder
+       last: with two viewers it switched between them every second
+       (nextbsd/nextbsd#877). */
+    [self showSelectionStatus];
 }
 
 - (BOOL)validateMenuItem:(NSMenuItem *)item
