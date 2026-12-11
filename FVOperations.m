@@ -772,26 +772,106 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
   return ok;
 }
 
+/* The Trash: ~/.Trash, as the Dock's Recycler and Software have it
+   (nextbsd/nextbsd#899). */
 + (NSString *)homeTrash
 {
-  NSString *base = [[[NSProcessInfo processInfo] environment] objectForKey:@"XDG_DATA_HOME"];
-  if (![base isAbsolutePath])
-    base = [NSHomeDirectory () stringByAppendingPathComponent:@".local/share"];
-  return [base stringByAppendingPathComponent:@"Trash"];
+  /* For the tests, which must not touch the real one. */
+  NSString *test = [[[NSProcessInfo processInfo] environment] objectForKey:@"WORKSPACE_TEST_TRASH"];
+  if ([test isAbsolutePath])
+    return test;
+  return [NSHomeDirectory () stringByAppendingPathComponent:@".Trash"];
+}
+
++ (BOOL)isInTrash:(NSString *)path
+{
+  return [path hasPrefix:[[self homeTrash] stringByAppendingString:@"/"]];
+}
+
+/* Make the Trash if it isn't there; NO if what is there isn't a folder of
+   the user's own. Only they may look in it. */
++ (BOOL)prepareTrash:(NSError **)error
+{
+  const char *p = [[self homeTrash] fileSystemRepresentation];
+  struct stat st;
+  if (mkdir (p, 0700) && errno != EEXIST)
+    return FVError (error, [NSString stringWithFormat:@"The Trash can’t be made: %s.",
+                                                      strerror (errno)]);
+  if (lstat (p, &st) || !S_ISDIR (st.st_mode) || st.st_uid != getuid ()
+      || ((st.st_mode & 0077) && chmod (p, 0700)))
+    return FVError (error, @"The Trash must be a folder of your own, and not a link.");
+  return YES;
+}
+
+/* Rename source into the Trash as name, or "name 2" and on if it's taken. */
++ (BOOL)moveIntoTrash:(NSString *)source named:(NSString *)name
+{
+  NSString *base = [name stringByDeletingPathExtension], *ext = [name pathExtension];
+  NSUInteger n;
+  if (![base length])
+    base = name, ext = @"";
+  for (n = 1; n < 10000; n++)
+    {
+      NSString *try = name;
+      if (n > 1)
+        {
+          try = [NSString stringWithFormat:@"%@ %lu", base, (unsigned long)n];
+          if ([ext length])
+            try = [try stringByAppendingPathExtension:ext];
+        }
+      if (FVRename (source, [[self homeTrash] stringByAppendingPathComponent:try]) == 0)
+        return YES;
+      if (errno != EEXIST && errno != ENOTEMPTY)
+        return NO;
+    }
+  return NO;
+}
+
+/* What an earlier Workspace or Software moved to ~/.local/share/Trash, with
+   the name its .trashinfo has for it. */
++ (void)adoptOldTrash
+{
+  NSFileManager *fm = [NSFileManager defaultManager];
+  NSString *old = [NSHomeDirectory () stringByAppendingPathComponent:@".local/share/Trash"];
+  NSString *files = [old stringByAppendingPathComponent:@"files"];
+  NSString *infos = [old stringByAppendingPathComponent:@"info"];
+  NSArray *names = [fm contentsOfDirectoryAtPath:files error:NULL];
+  NSUInteger i;
+  /* There from the start, so Locations always has it. */
+  if (![self prepareTrash:NULL] || names == nil)
+    return;
+  for (i = 0; i < [names count]; i++)
+    {
+      NSString *name = [names objectAtIndex:i], *shown = nil;
+      NSString *info = [infos stringByAppendingPathComponent:
+                                  [name stringByAppendingString:@".trashinfo"]];
+      NSArray *lines = [[NSString stringWithContentsOfFile:info
+                                                  encoding:NSUTF8StringEncoding
+                                                     error:NULL] componentsSeparatedByString:@"\n"];
+      NSUInteger j;
+      for (j = 0; j < [lines count]; j++)
+        if ([[lines objectAtIndex:j] hasPrefix:@"Path="])
+          shown = [[[[lines objectAtIndex:j] substringFromIndex:5]
+              stringByReplacingPercentEscapesUsingEncoding:NSUTF8StringEncoding] lastPathComponent];
+      if (![shown length] || [shown isEqual:@"/"] || [shown isEqual:@"."] || [shown isEqual:@".."])
+        shown = name;
+      if ([self moveIntoTrash:[files stringByAppendingPathComponent:name] named:shown])
+        unlink ([info fileSystemRepresentation]);
+    }
+  /* Each goes only if it's empty. */
+  rmdir ([files fileSystemRepresentation]);
+  rmdir ([infos fileSystemRepresentation]);
+  rmdir ([old fileSystemRepresentation]);
 }
 
 + (BOOL)trashPath:(NSString *)source error:(NSError **)error
 {
   if (!FVRepresentablePath (source))
     return FVError (error, @"Trash requires an absolute representable path");
-  NSFileManager *fm = [NSFileManager defaultManager];
   NSString *root = [self homeTrash];
-  NSString *base = [root stringByDeletingLastPathComponent];
-  if (![fm createDirectoryAtPath:base withIntermediateDirectories:YES attributes:nil error:error])
-    return NO;
   struct stat src, trashStat;
   if (lstat ([source fileSystemRepresentation], &src)
-      || stat ([base fileSystemRepresentation], &trashStat))
+      || stat ([[root stringByDeletingLastPathComponent] fileSystemRepresentation], &trashStat))
     return FVError (error, @"Source or Trash filesystem is unavailable");
   if (src.st_dev != trashStat.st_dev)
     return FVError (error, @"Trash unavailable on this filesystem. No file was deleted; per-volume "
@@ -801,56 +881,37 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
       [resolved hasPrefix:[[root stringByResolvingSymlinksInPath] stringByAppendingString:@"/"]] ||
       [root hasPrefix:[resolved stringByAppendingString:@"/"]])
     return FVError (error, @"Cannot trash Trash or one of its ancestors/items");
-  NSArray *dirs = [NSArray arrayWithObjects:root, [root stringByAppendingPathComponent:@"files"],
-                                            [root stringByAppendingPathComponent:@"info"], nil];
-  NSUInteger i;
-  for (i = 0; i < [dirs count]; i++)
-    {
-      NSString *p = [dirs objectAtIndex:i];
-      if (mkdir ([p fileSystemRepresentation], 0700) && errno != EEXIST)
-        return FVError (error, @"Cannot create Trash directories");
-      if (lstat ([p fileSystemRepresentation], &trashStat) || !S_ISDIR (trashStat.st_mode)
-          || trashStat.st_uid != getuid () || (trashStat.st_mode & 0077))
-        return FVError (
-            error,
-            @"Trash directory must be owned by you, private (0700), and not a symbolic link");
-    }
-  NSString *name = [[NSProcessInfo processInfo] globallyUniqueString];
-  NSString *info = [[root stringByAppendingPathComponent:@"info"]
-      stringByAppendingPathComponent:[name stringByAppendingString:@".trashinfo"]];
-  NSString *dest =
-      [[root stringByAppendingPathComponent:@"files"] stringByAppendingPathComponent:name];
-  NSMutableString *encoded = [NSMutableString string];
-  const unsigned char *bytes = (const unsigned char *)[source fileSystemRepresentation];
-  while (*bytes)
-    {
-      unsigned char c = *bytes++;
-      if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '/'
-          || c == '-' || c == '_' || c == '.' || c == '~')
-        [encoded appendFormat:@"%c", c];
-      else
-        [encoded appendFormat:@"%%%02X", c];
-    }
-  time_t now = time (NULL);
-  struct tm local;
-  localtime_r (&now, &local);
-  char date[40];
-  strftime (date, sizeof (date), "%Y-%m-%dT%H:%M:%S", &local);
-  NSData *data = [[NSString stringWithFormat:@"[Trash Info]\nPath=%@\nDeletionDate=%s\n", encoded,
-                                             date] dataUsingEncoding:NSUTF8StringEncoding];
-  int fd = open ([info fileSystemRepresentation], O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
-  if (fd < 0)
-    return FVError (error, @"Cannot create Trash metadata");
-  BOOL ok = write (fd, [data bytes], [data length]) == (ssize_t)[data length] && fsync (fd) == 0;
-  if (close (fd))
-    ok = NO;
-  if (!ok || FVRename (source, dest))
-    {
-      unlink ([info fileSystemRepresentation]);
-      return FVError (error, [NSString stringWithFormat:@"Trash failed: %s. Source retained.",
-                                                        strerror (errno)]);
-    }
+  if (![self prepareTrash:error])
+    return NO;
+  if (![self moveIntoTrash:source named:[source lastPathComponent]])
+    return FVError (error, [NSString stringWithFormat:@"Trash failed: %s. Source retained.",
+                                                      strerror (errno)]);
   return YES;
+}
+
+/* Delete for good. A folder that can't be written to (a build's, a git
+   repository's) keeps what is in it, so one that won't go is made writable
+   first, where it is the user's. */
++ (BOOL)deletePath:(NSString *)path error:(NSError **)error
+{
+  NSFileManager *fm = [NSFileManager defaultManager];
+  NSDirectoryEnumerator *e;
+  NSString *item;
+  struct stat st;
+  if ([fm removeItemAtPath:path error:NULL])
+    return YES;
+  if (lstat ([path fileSystemRepresentation], &st) == 0 && S_ISDIR (st.st_mode))
+    {
+      chmod ([path fileSystemRepresentation], st.st_mode | 0700);
+      e = [fm enumeratorAtPath:path];
+      while ((item = [e nextObject]) != nil)
+        {
+          const char *p = [[path stringByAppendingPathComponent:item] fileSystemRepresentation];
+          if (lstat (p, &st) == 0 && S_ISDIR (st.st_mode) && (st.st_mode & 0700) != 0700)
+            chmod (p, st.st_mode | 0700);
+        }
+    }
+  return [fm removeItemAtPath:path error:error];
 }
 
 + (BOOL)setOwner:(uid_t)owner
@@ -983,7 +1044,7 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
       else if ([kind isEqual:@"trash"])
         ok = [[self class] trashPath:source error:&error];
       else if ([kind isEqual:@"delete"])
-        ok = [[NSFileManager defaultManager] removeItemAtPath:source error:&error];
+        ok = [[self class] deletePath:source error:&error];
       else if ([kind isEqual:@"mkdir"])
         ok = mkdir ([source fileSystemRepresentation], 0777) == 0;
       else

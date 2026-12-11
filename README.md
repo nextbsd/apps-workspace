@@ -330,14 +330,12 @@ Only one operation runs per window; other windows remain independent.
   directory moves, replacement, Trash, cross-filesystem moves, or deletion.
   There is no redo or persistent undo history.
 
-Trash implements the freedesktop **home Trash** layout:
-`$XDG_DATA_HOME/Trash` (default `~/.local/share/Trash`). It validates private,
-owned, non-symlink directories, creates an exclusive `.trashinfo` file with
-URL-escaped original filesystem bytes and local deletion time, then renames the
-item without replacement. Other filesystems are explicitly refused; there is
-no fallback to permanent deletion. Per-volume `.Trash`/`.Trash-uid`, Trash restore
-UI and Empty Trash are not implemented. The sidebar shows the raw `files`
-directory; original names/locations are in the matching `info/*.trashinfo` files.
+The Trash is `~/.Trash`, which the Dock's Recycler and Software use too: a
+private folder of the user's own. Items are renamed into it without replacing
+anything, under their own names (`Letter 2.rtf` if `Letter.rtf` is there). Other
+filesystems are explicitly refused; there is no fallback to permanent deletion,
+and no per-volume Trash or restore. What earlier versions put in
+`~/.local/share/Trash` moves here, with its name back, when Workspace starts.
 Permanent deletion is a separate, explicitly confirmed action. Cancellation of
 permanent deletion is between top-level items, not inside NSFileManager removal.
 

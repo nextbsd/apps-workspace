@@ -1803,7 +1803,7 @@ FVClickStayedPut (NSEvent *down)
               volume, @"path", @"mounted", @"group", nil]];
         }
     }
-  NSString *trash = [[FVOperations homeTrash] stringByAppendingPathComponent:@"files"];
+  NSString *trash = [FVOperations homeTrash];
   if ([[NSFileManager defaultManager] fileExistsAtPath:trash])
     [p addObject:trash];
   [p removeObjectsInArray:[mountedPaths allObjects]];
@@ -2261,7 +2261,7 @@ FVClickStayedPut (NSEvent *down)
     return @"Recents";
   if ([p isEqual:NSHomeDirectory ()])
     return NSUserName ();
-  if ([p isEqual:[[FVOperations homeTrash] stringByAppendingPathComponent:@"files"]])
+  if ([p isEqual:[FVOperations homeTrash]])
     return @"Trash";
   return [p lastPathComponent];
 }
@@ -3411,6 +3411,14 @@ FVThumbnailKey (NSString *file)
   NSMutableArray *actions = [NSMutableArray arrayWithObjects:@"open:", @"openWith:",
       @"packageContents:", @"info:", @"rename:", @"makeAlias:", @"addToDock:",
       @"addFavorite:", @"copy:", @"duplicate:", @"trash:", nil];
+  /* What is in the Trash can only be looked at or deleted for good. */
+  if ([FVOperations isInTrash:[[self selectedPaths] objectAtIndex:0]])
+    {
+      [titles setArray:[NSArray arrayWithObjects:@"Open", @"Get Info", @"Delete Permanently…",
+                                                 @"Empty Trash…", nil]];
+      [actions setArray:[NSArray arrayWithObjects:@"open:", @"info:", @"deletePermanently:",
+                                                  @"emptyTrash:", nil]];
+    }
   /* Disks get Eject in place of the items that don't apply to them. */
   if (FVCanEjectPaths ([self selectedPaths]))
     {
@@ -3435,6 +3443,12 @@ FVThumbnailKey (NSString *file)
   if ([path isEqual:FVRecentsLocation])
     return nil;
   NSMenu *menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:@"Folder"]);
+  if ([path isEqual:[FVOperations homeTrash]])
+    {
+      [[menu addItemWithTitle:@"Empty Trash…" action:@selector (emptyTrash:) keyEquivalent:@""]
+          setTarget:self];
+      return menu;
+    }
   [[menu addItemWithTitle:@"New Folder" action:@selector (newFolder:) keyEquivalent:@""]
       setTarget:self];
   [[menu addItemWithTitle:@"Paste Item" action:@selector (paste:) keyEquivalent:@""]
@@ -3643,6 +3657,36 @@ FVThumbnailKey (NSString *file)
   if (FVRunAlert (@"Delete Permanently", heading, message, @"Cancel", @"Delete")
       == NSAlertAlternateReturn)
     [self runOperation:@"delete" paths:selected destination:nil];
+}
+
+/* Everything in the Trash, as whole paths. */
+static NSArray *
+FVTrashItems (void)
+{
+  NSString *trash = [FVOperations homeTrash];
+  NSArray *names = [[NSFileManager defaultManager] contentsOfDirectoryAtPath:trash error:NULL];
+  NSMutableArray *items = [NSMutableArray array];
+  NSUInteger i;
+  for (i = 0; i < [names count]; i++)
+    [items addObject:[trash stringByAppendingPathComponent:[names objectAtIndex:i]]];
+  return items;
+}
+
+- (void)emptyTrash:(id)sender
+{
+  NSArray *items = FVTrashItems ();
+  NSUInteger count = [items count];
+  if (!count)
+    return;
+  NSString *heading = count == 1
+      ? [NSString stringWithFormat:@"Delete “%@” in the Trash permanently?",
+                                   [[items objectAtIndex:0] lastPathComponent]]
+      : [NSString stringWithFormat:@"Delete the %lu items in the Trash permanently?",
+                                   (unsigned long)count];
+  /* Cancel stays the default button. */
+  if (FVRunAlert (@"Empty Trash", heading, @"This can’t be undone.", @"Cancel", @"Empty Trash")
+      == NSAlertAlternateReturn)
+    [self runOperation:@"delete" paths:items destination:nil];
 }
 
 - (void)runOperation:(NSString *)kind paths:(NSArray *)sources destination:(NSString *)destination
@@ -4375,6 +4419,11 @@ FVThumbnailKey (NSString *file)
     [item setState:foldersFirst ? NSOnState : NSOffState];
   if (action == @selector (undo:))
     return !operation && [undoRecords count] > 0;
+  if (action == @selector (emptyTrash:))
+    return !operation && [FVTrashItems () count] > 0;
+  if (action == @selector (trash:) && count > 0
+      && [FVOperations isInTrash:[[self selectedPaths] objectAtIndex:0]])
+    return NO;
   if (action == @selector (back:))
     return historyIndex > 0;
   if (action == @selector (forward:))
