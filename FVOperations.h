@@ -58,6 +58,9 @@ unsigned long long FVTreeSize (NSString *path, unsigned long long *entries, vola
 - (BOOL)transfer:(NSString *)source to:(NSString *)dest move:(BOOL)move error:(NSError **)error;
 + (BOOL)validName:(NSString *)name;
 + (NSString *)homeTrash;
++ (BOOL)isInTrash:(NSString *)path;
++ (void)adoptOldTrash;
++ (BOOL)deletePath:(NSString *)path error:(NSError **)error;
 + (BOOL)trashPath:(NSString *)source error:(NSError **)error;
 /* Changes an item's owner, group and rwx permission bits (other mode bits are
    kept). Never follows a symbolic link; a link's permissions can't be set. */

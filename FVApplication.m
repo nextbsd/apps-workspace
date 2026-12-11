@@ -18,6 +18,7 @@
  */
 
 #import "FVApplication.h"
+#import "FVOperations.h"
 #import "FVWindow.h"
 #import "FVThumbnails.h"
 #import "FVDesktopSettings.h"
@@ -272,6 +273,8 @@ FVMigrateFileViewerDefaults (void)
              name:@"org.nextbsd.Workspace.ApplyDesktopStyle"
            object:nil];
 
+  [FVOperations adoptOldTrash];
+
   windows = [[NSMutableArray alloc] init];
   NSImage *icon = [NSImage imageNamed:@"Workspace.png"];
   if (icon)
@@ -300,11 +303,12 @@ FVMigrateFileViewerDefaults (void)
       menu, @"Edit",
       [NSArray arrayWithObjects:@"Undo Last Safe Operation", @"Cut", @"Copy", @"Paste",
                                 @"Select All", @"Copy Path", @"Duplicate", @"Move To…",
-                                @"Move to Trash", @"Delete Permanently…", @"Cancel Work", nil],
+                                @"Move to Trash", @"Delete Permanently…", @"Empty Trash…",
+                                @"Cancel Work", nil],
       [NSArray arrayWithObjects:@"undo:", @"cut:", @"copy:", @"paste:", @"selectAll:", @"copyPath:",
                                 @"duplicate:", @"moveTo:", @"trash:", @"deletePermanently:",
-                                @"cancel:", nil],
-      [NSArray arrayWithObjects:@"z", @"x", @"c", @"v", @"a", @"", @"d", @"", @"", @"", @".", nil]);
+                                @"emptyTrash:", @"cancel:", nil],
+      [NSArray arrayWithObjects:@"z", @"x", @"c", @"v", @"a", @"", @"d", @"", @"", @"", @"", @".", nil]);
   FVMenu (menu, @"View",
           [NSArray arrayWithObjects:@"List", @"Columns", @"Icons", @"Larger Icons",
                                     @"Smaller Icons", @"Show Hidden Files", @"Folders First",

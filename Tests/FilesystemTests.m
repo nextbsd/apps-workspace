@@ -453,18 +453,28 @@ main (void)
   Write (trashSource, @"trash");
   CHECK ([FVOperations trashPath:trashSource error:&error]);
   CHECK (!Exists (trashSource));
-  NSArray *info = [fm
-      contentsOfDirectoryAtPath:[[FVOperations homeTrash] stringByAppendingPathComponent:@"info"]
-                          error:NULL];
-  CHECK ([info count] > 0);
-  NSString *metadata = [NSString
-      stringWithContentsOfFile:[[[FVOperations homeTrash] stringByAppendingPathComponent:@"info"]
-                                   stringByAppendingPathComponent:[info objectAtIndex:0]]
-                      encoding:NSUTF8StringEncoding
-                         error:NULL];
-  CHECK ([metadata rangeOfString:@"[Trash Info]"].location != NSNotFound);
-  CHECK ([metadata rangeOfString:@"%20"].location != NSNotFound);
-  CHECK ([metadata rangeOfString:@"DeletionDate="].location != NSNotFound);
+  NSString *inTrash = [[FVOperations homeTrash] stringByAppendingPathComponent:@"trash me 日本語"];
+  CHECK (Exists (inTrash));
+  CHECK ([FVOperations isInTrash:inTrash]);
+  CHECK (![FVOperations isInTrash:[FVOperations homeTrash]]);
+  /* Another of the same name; one with an extension; both kept. */
+  Write (trashSource, @"again");
+  CHECK ([FVOperations trashPath:trashSource error:&error]);
+  CHECK (Exists ([inTrash stringByAppendingString:@" 2"]));
+  NSString *letter = [root stringByAppendingPathComponent:@"Letter.rtf"];
+  Write (letter, @"1");
+  CHECK ([FVOperations trashPath:letter error:&error]);
+  Write (letter, @"2");
+  CHECK ([FVOperations trashPath:letter error:&error]);
+  CHECK (Exists ([[FVOperations homeTrash] stringByAppendingPathComponent:@"Letter 2.rtf"]));
+  /* A folder that can't be written to is deleted all the same. */
+  NSString *unwritable = [[FVOperations homeTrash] stringByAppendingPathComponent:@"unwritable"];
+  CHECK ([fm createDirectoryAtPath:[unwritable stringByAppendingPathComponent:@"in"]
+       withIntermediateDirectories:YES attributes:nil error:NULL]);
+  Write ([unwritable stringByAppendingPathComponent:@"in/file"], @"x");
+  CHECK (chmod ([[unwritable stringByAppendingPathComponent:@"in"] fileSystemRepresentation], 0500) == 0);
+  CHECK ([FVOperations deletePath:unwritable error:&error]);
+  CHECK (!Exists (unwritable));
   CHECK (![FVOperations trashPath:@"/nonexistent-fileviewer-test" error:&error]);
   NSString *trash = [FVOperations homeTrash], *oldTrash = [trash stringByAppendingString:@"-old"];
   CHECK ([fm moveItemAtPath:trash toPath:oldTrash error:NULL]);
