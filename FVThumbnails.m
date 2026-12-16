@@ -184,9 +184,13 @@ static const unsigned long long FVThumbnailMaxBytes = 64ULL * 1024 * 1024;
       [task waitUntilExit];
     }
   RELEASE (task);
-  /* Both tools output PNG. Reject empty or partial output before falling back. */
-  const unsigned char signature[] = { 137, 80, 78, 71, 13, 10, 26, 10 };
-  if ([data length] < 24 || memcmp ([data bytes], signature, sizeof (signature)) != 0)
+  /* ffmpegthumbnailer writes PNG; NextBSD's ffmpeg, a JPEG (it has the
+     MJPEG encoder but no zlib for PNG). Reject empty or partial output
+     before falling back. */
+  const unsigned char png[] = { 137, 80, 78, 71, 13, 10, 26, 10 };
+  const unsigned char jpeg[] = { 0xff, 0xd8, 0xff };
+  if ([data length] < 24 || (memcmp ([data bytes], png, sizeof (png)) != 0
+                             && memcmp ([data bytes], jpeg, sizeof (jpeg)) != 0))
     return nil;
   return data;
 }
@@ -220,6 +224,7 @@ static const unsigned long long FVThumbnailMaxBytes = 64ULL * 1024 * 1024;
             data = [self renderWithTool:@"ffmpegthumbnailer"
                 arguments:[NSArray arrayWithObjects:@"-i", path, @"-o", output,
                     @"-s", @"256", @"-c", @"png", @"-m", nil] output:output];
+          NSString *frame = [temporary stringByAppendingPathComponent:@"preview.jpg"];
           if (!data && ![self isCancelled])
             data = [self renderWithTool:@"ffmpeg"
                 arguments:[NSArray arrayWithObjects:@"-nostdin", @"-v", @"error",
@@ -227,7 +232,7 @@ static const unsigned long long FVThumbnailMaxBytes = 64ULL * 1024 * 1024;
                     @"-protocol_whitelist", @"file,pipe", @"-i", path,
                     @"-map", @"0:v:0", @"-frames:v", @"1", @"-vf",
                     @"scale=256:256:force_original_aspect_ratio=decrease,thumbnail=30",
-                    @"-threads", @"1", @"-y", output, nil] output:output];
+                    @"-q:v", @"3", @"-threads", @"1", @"-y", frame, nil] output:frame];
         }
     }
   if (temporary)
