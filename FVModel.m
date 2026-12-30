@@ -161,10 +161,10 @@ FVListDate (NSDate *date)
   today = [day stringFromDate:[NSDate date]];
   yesterday = [day stringFromDate:[NSDate dateWithTimeIntervalSinceNow:-86400]];
   if ([when isEqual:today])
-    return [NSString stringWithFormat:@"Today at %@", [time stringFromDate:date]];
+    return [NSString stringWithFormat:NSLocalizedString(@"Today at %@", nil), [time stringFromDate:date]];
   if ([when isEqual:yesterday])
-    return [NSString stringWithFormat:@"Yesterday at %@", [time stringFromDate:date]];
-  return [NSString stringWithFormat:@"%@ at %@", [full stringFromDate:date],
+    return [NSString stringWithFormat:NSLocalizedString(@"Yesterday at %@", nil), [time stringFromDate:date]];
+  return [NSString stringWithFormat:NSLocalizedString(@"%@ at %@", nil), [full stringFromDate:date],
                                     [time stringFromDate:date]];
 }
 
@@ -410,13 +410,13 @@ FVListDate (NSDate *date)
 - (NSString *)kind
 {
   if (!attributes)
-    return @"Unavailable";
+    return NSLocalizedString(@"Unavailable", nil);
   if (link)
-    return broken ? @"Broken symbolic link" : @"Symbolic link";
-  return directory ? @"Folder"
+    return broken ? NSLocalizedString(@"Broken symbolic link", nil) : NSLocalizedString(@"Symbolic link", nil);
+  return directory ? NSLocalizedString(@"Folder", nil)
                    : ([[path pathExtension] length]
-                          ? [[path pathExtension] stringByAppendingString:@" file"]
-                          : @"File");
+                          ? [[path pathExtension] stringByAppendingString:NSLocalizedString(@" file", nil)]
+                          : NSLocalizedString(@"File", nil));
 }
 
 - (id)valueForColumn:(NSString *)key
@@ -432,7 +432,7 @@ FVListDate (NSDate *date)
   if ([key isEqual:@"date"])
     return FVListDate ([attributes objectForKey:NSFileModificationDate]);
   if (![attributes objectForKey:NSFilePosixPermissions])
-    return @"Unavailable";
+    return NSLocalizedString(@"Unavailable", nil);
   return [NSString stringWithFormat:@"%04lo", [[attributes objectForKey:NSFilePosixPermissions]
                                                   unsignedLongValue]];
 }
@@ -511,7 +511,7 @@ FVListDate (NSDate *date)
       for (i = 0; i < [records count] && ![self cancelled]; i++)
         {
           FVItem *item = [FVRecentItem itemWithRecord:[records objectAtIndex:i]];
-          if (![item attributes] || [item directory] || [[item kind] isEqual:@"Broken symbolic link"])
+          if (![item attributes] || [item directory] || [[item kind] isEqual:NSLocalizedString (@"Broken symbolic link", nil)])
             continue;
           if ((!hidden && [[item name] hasPrefix:@"."])
               || ([query length] && [[item name] rangeOfString:query

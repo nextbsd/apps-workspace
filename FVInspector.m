@@ -145,7 +145,7 @@ FVInspectorRect (CGFloat x, CGFloat top, CGFloat width, CGFloat height)
                 styleMask:NSTitledWindowMask | NSClosableWindowMask
                   backing:NSBackingStoreBuffered
                     defer:NO];
-  [panel setTitle:@"Inspector"];
+  [panel setTitle:NSLocalizedString(@"Inspector", nil)];
   [panel setReleasedWhenClosed:NO];
   [panel setHidesOnDeactivate:NO];
   [panel setFloatingPanel:YES];
@@ -167,7 +167,7 @@ FVInspectorRect (CGFloat x, CGFloat top, CGFloat width, CGFloat height)
                                      FVFieldHeight)];
   [nameField setTarget:self];
   [nameField setAction:@selector (rename:)];
-  [nameField setToolTip:@"Type a new name and press Return to rename."];
+  [nameField setToolTip:NSLocalizedString(@"Type a new name and press Return to rename.", nil)];
   [content addSubview:nameField];
   kindLabel = RETAIN (FVInspectorLabel (content,
       FVInspectorRect (textX + 2, top + FVFieldHeight + FVLabelGap,
@@ -177,8 +177,8 @@ FVInspectorRect (CGFloat x, CGFloat top, CGFloat width, CGFloat height)
 
   /* One line each, small print. */
   values = [[NSMutableDictionary alloc] init];
-  NSArray *rows = [NSArray arrayWithObjects:@"Size", @"Location", @"Created", @"Modified",
-                                            @"Link to", nil];
+  NSArray *rows = [NSArray arrayWithObjects:NSLocalizedString(@"Size", nil), NSLocalizedString(@"Location", nil), NSLocalizedString(@"Created", nil), NSLocalizedString(@"Modified", nil),
+                                            NSLocalizedString(@"Link to", nil), nil];
   NSUInteger i;
   for (i = 0; i < [rows count]; i++, top += FVInspectorLine)
     {
@@ -200,12 +200,12 @@ FVInspectorRect (CGFloat x, CGFloat top, CGFloat width, CGFloat height)
   NSTextField *heading = FVInspectorLabel (content,
                                            FVInspectorRect (FVMargin, top,
                                                             FVInspectorWidth - 2 * FVMargin, 20),
-                                           @"Ownership and Permissions", YES);
+                                           NSLocalizedString(@"Ownership and Permissions", nil), YES);
   [heading setTextColor:color];
   top += 20 + FVLabelGap;
   NSTextField *ownerLabel = FVInspectorLabel (content,
                                               FVInspectorRect (labelX, top + 1, labelWidth, 20),
-                                              @"Owner:", YES);
+                                              NSLocalizedString(@"Owner:", nil), YES);
   [ownerLabel setAlignment:NSRightTextAlignment];
   [ownerLabel setTextColor:color];
   ownerPopUp = [[NSPopUpButton alloc]
@@ -216,7 +216,7 @@ FVInspectorRect (CGFloat x, CGFloat top, CGFloat width, CGFloat height)
   top += FVFieldHeight + FVStackGap;
   NSTextField *groupLabel = FVInspectorLabel (content,
                                               FVInspectorRect (labelX, top + 1, labelWidth, 20),
-                                              @"Group:", YES);
+                                              NSLocalizedString(@"Group:", nil), YES);
   [groupLabel setAlignment:NSRightTextAlignment];
   [groupLabel setTextColor:color];
   groupPopUp = [[NSPopUpButton alloc]
@@ -228,8 +228,8 @@ FVInspectorRect (CGFloat x, CGFloat top, CGFloat width, CGFloat height)
 
   /* Read/Write/Execute for Owner, Group and Others, as NeXTSTEP's grid:
      a checkbox line each. */
-  NSArray *columns = [NSArray arrayWithObjects:@"Read", @"Write", @"Execute", nil];
-  NSArray *classes = [NSArray arrayWithObjects:@"Owner", @"Group", @"Others", nil];
+  NSArray *columns = [NSArray arrayWithObjects:NSLocalizedString(@"Read", nil), NSLocalizedString(@"Write", nil), NSLocalizedString(@"Execute", nil), nil];
+  NSArray *classes = [NSArray arrayWithObjects:NSLocalizedString(@"Owner", nil), NSLocalizedString(@"Group", nil), NSLocalizedString(@"Others", nil), nil];
   for (i = 0; i < [columns count]; i++)
     {
       NSTextField *label = FVInspectorLabel (content,
@@ -258,7 +258,7 @@ FVInspectorRect (CGFloat x, CGFloat top, CGFloat width, CGFloat height)
           [box setTag:(4 >> i) << (3 * (2 - row))];
           [box setTarget:self];
           [box setAction:@selector (changed:)];
-          [box setToolTip:[NSString stringWithFormat:@"%@ can %@", [classes objectAtIndex:row],
+          [box setToolTip:[NSString stringWithFormat:NSLocalizedString(@"%@ can %@", nil), [classes objectAtIndex:row],
                               [[columns objectAtIndex:i] lowercaseString]]];
           [content addSubview:box];
           [permissionBoxes addObject:box];
@@ -277,13 +277,13 @@ FVInspectorRect (CGFloat x, CGFloat top, CGFloat width, CGFloat height)
   CGFloat buttonX = FVInspectorWidth - FVMargin - FVButtonMinWidth;
   applyButton = [[NSButton alloc]
       initWithFrame:NSMakeRect (buttonX, FVBottomMargin, FVButtonMinWidth, FVButtonHeight)];
-  [applyButton setTitle:@"Apply"];
+  [applyButton setTitle:NSLocalizedString(@"Apply", nil)];
   [applyButton setTarget:self];
   [applyButton setAction:@selector (apply:)];
   revertButton = [[NSButton alloc]
       initWithFrame:NSMakeRect (buttonX - FVButtonGap - FVButtonMinWidth, FVBottomMargin,
                                 FVButtonMinWidth, FVButtonHeight)];
-  [revertButton setTitle:@"Revert"];
+  [revertButton setTitle:NSLocalizedString(@"Revert", nil)];
   [revertButton setTarget:self];
   [revertButton setAction:@selector (revert:)];
   [content addSubview:revertButton];
@@ -337,10 +337,10 @@ FVInspectorRect (CGFloat x, CGFloat top, CGFloat width, CGFloat height)
   if ([paths count] == 1 && entries)
     entries--;
   [self setValue:[paths count] == 1
-                     ? [NSString stringWithFormat:@"%@ in %llu %@", FVSizeString (total), entries,
-                                                  entries == 1 ? @"item" : @"items"]
-                     : [NSString stringWithFormat:@"%@ in all", FVSizeString (total)]
-          forRow:@"Size"];
+                     ? [NSString stringWithFormat:NSLocalizedString(@"%@ in %llu %@", nil), FVSizeString (total), entries,
+                                                  entries == 1 ? NSLocalizedString(@"item", nil) : NSLocalizedString(@"items", nil)]
+                     : [NSString stringWithFormat:NSLocalizedString(@"%@ in all", nil), FVSizeString (total)]
+          forRow:NSLocalizedString(@"Size", nil)];
 }
 
 /* Fills the owner and group menus. Only root may give an item away; its
@@ -437,40 +437,40 @@ FVInspectorRect (CGFloat x, CGFloat top, CGFloat width, CGFloat height)
       [kindLabel setStringValue:[info kind]];
       if ([info directory])
         {
-          [self setValue:@"Calculating…" forRow:@"Size"];
+          [self setValue:NSLocalizedString(@"Calculating…", nil) forRow:NSLocalizedString(@"Size", nil)];
           [self countSizeOf:paths];
         }
       else if (exists)
         [self setValue:st.st_size < 1000 ? FVSizeString (st.st_size)
-                                         : [NSString stringWithFormat:@"%@ (%llu bytes)",
+                                         : [NSString stringWithFormat:NSLocalizedString(@"%@ (%llu bytes)", nil),
                                                 FVSizeString (st.st_size),
                                                 (unsigned long long)st.st_size]
-                forRow:@"Size"];
+                forRow:NSLocalizedString(@"Size", nil)];
       else
-        [self setValue:@"Unavailable" forRow:@"Size"];
-      [self setValue:[item stringByDeletingLastPathComponent] forRow:@"Location"];
+        [self setValue:NSLocalizedString(@"Unavailable", nil) forRow:NSLocalizedString(@"Size", nil)];
+      [self setValue:[item stringByDeletingLastPathComponent] forRow:NSLocalizedString(@"Location", nil)];
       [self setValue:[attributes fileCreationDate] ? FVDateString ([attributes fileCreationDate])
-                                                   : @"Unknown"
-              forRow:@"Created"];
-      [self setValue:FVDateString ([attributes fileModificationDate]) forRow:@"Modified"];
+                                                   : NSLocalizedString(@"Unknown", nil)
+              forRow:NSLocalizedString(@"Created", nil)];
+      [self setValue:FVDateString ([attributes fileModificationDate]) forRow:NSLocalizedString(@"Modified", nil)];
       [self setValue:[info link] ? [fm pathContentOfSymbolicLinkAtPath:item] : nil
-              forRow:@"Link to"];
+              forRow:NSLocalizedString(@"Link to", nil)];
       BOOL mayChange = exists && (getuid () == 0 || st.st_uid == getuid ());
       BOOL link = exists && S_ISLNK (st.st_mode);
       [self loadOwner:exists ? st.st_uid : 0 group:exists ? st.st_gid : 0 editable:mayChange];
       [self setPermissionsEnabled:mayChange && !link mode:exists ? st.st_mode : 0];
       if (!exists)
-        [permissionNote setStringValue:@"This item is no longer there."];
+        [permissionNote setStringValue:NSLocalizedString(@"This item is no longer there.", nil)];
       else if (link)
-        [permissionNote setStringValue:@"A symbolic link has no permissions of its own; "
-                                       @"inspect the item it points to."];
+        [permissionNote setStringValue:NSLocalizedString(@"A symbolic link has no permissions of its own; "
+                                       @"inspect the item it points to.", nil)];
       else if (!mayChange)
         [permissionNote setStringValue:[NSString stringWithFormat:
-            @"Only %@ or an administrator can change these.", FVUserName (st.st_uid)]];
+            NSLocalizedString(@"Only %@ or an administrator can change these.", nil), FVUserName (st.st_uid)]];
       else
         [permissionNote setStringValue:getuid () == 0
-            ? @"Changes apply when you click Apply."
-            : @"Changes apply when you click Apply. Only an administrator can change the owner."];
+            ? NSLocalizedString(@"Changes apply when you click Apply.", nil)
+            : NSLocalizedString(@"Changes apply when you click Apply. Only an administrator can change the owner.", nil)];
       return;
     }
   /* Several items: one combined summary. */
@@ -493,35 +493,35 @@ FVInspectorRect (CGFloat x, CGFloat top, CGFloat width, CGFloat height)
         sameLocation = NO;
     }
   [icon setImage:[viewer iconForPath:[paths objectAtIndex:0]]];
-  [nameField setStringValue:[NSString stringWithFormat:@"%lu items", (unsigned long)count]];
+  [nameField setStringValue:[NSString stringWithFormat:NSLocalizedString(@"%lu items", nil), (unsigned long)count]];
   [nameField setEditable:NO];
   [nameField setEnabled:NO];
   NSUInteger files = count - folders;
   NSMutableArray *kinds = [NSMutableArray array];
   if (folders)
-    [kinds addObject:[NSString stringWithFormat:folders == 1 ? @"%lu folder" : @"%lu folders",
+    [kinds addObject:[NSString stringWithFormat:folders == 1 ? NSLocalizedString(@"%lu folder", nil) : NSLocalizedString(@"%lu folders", nil),
                                                 (unsigned long)folders]];
   if (files)
-    [kinds addObject:[NSString stringWithFormat:files == 1 ? @"%lu file" : @"%lu files",
+    [kinds addObject:[NSString stringWithFormat:files == 1 ? NSLocalizedString(@"%lu file", nil) : NSLocalizedString(@"%lu files", nil),
                                                 (unsigned long)files]];
   [kindLabel setStringValue:[kinds componentsJoinedByString:@", "]];
   if (folders)
     {
-      [self setValue:@"Calculating…" forRow:@"Size"];
+      [self setValue:NSLocalizedString(@"Calculating…", nil) forRow:NSLocalizedString(@"Size", nil)];
       [self countSizeOf:paths];
     }
   else
-    [self setValue:[NSString stringWithFormat:@"%@ in all", FVSizeString (bytes)] forRow:@"Size"];
-  [self setValue:sameLocation ? location : @"Several folders" forRow:@"Location"];
-  [self setValue:nil forRow:@"Created"];
-  [self setValue:nil forRow:@"Modified"];
-  [self setValue:nil forRow:@"Link to"];
+    [self setValue:[NSString stringWithFormat:NSLocalizedString(@"%@ in all", nil), FVSizeString (bytes)] forRow:NSLocalizedString(@"Size", nil)];
+  [self setValue:sameLocation ? location : NSLocalizedString(@"Several folders", nil) forRow:NSLocalizedString(@"Location", nil)];
+  [self setValue:nil forRow:NSLocalizedString(@"Created", nil)];
+  [self setValue:nil forRow:NSLocalizedString(@"Modified", nil)];
+  [self setValue:nil forRow:NSLocalizedString(@"Link to", nil)];
   [ownerPopUp removeAllItems];
   [groupPopUp removeAllItems];
   [ownerPopUp setEnabled:NO];
   [groupPopUp setEnabled:NO];
   [self setPermissionsEnabled:NO mode:0];
-  [permissionNote setStringValue:@"Select one item to see or change its owner and permissions."];
+  [permissionNote setStringValue:NSLocalizedString(@"Select one item to see or change its owner and permissions.", nil)];
 }
 
 - (void)inspectViewer:(FVWindow *)controller
@@ -592,7 +592,7 @@ FVInspectorRect (CGFloat x, CGFloat top, CGFloat width, CGFloat height)
                   permissions:mode
                        ofPath:[paths objectAtIndex:0]
                         error:&error])
-    FVRunAlert (@"Inspector", @"The change couldn’t be made.", [error localizedDescription],
+    FVRunAlert (NSLocalizedString(@"Inspector", nil), NSLocalizedString(@"The change couldn’t be made.", nil), [error localizedDescription],
                 @"OK", nil);
   [self reload];
   [viewer refresh:nil];
@@ -607,7 +607,7 @@ FVInspectorRect (CGFloat x, CGFloat top, CGFloat width, CGFloat height)
   if (problem)
     {
       NSBeep ();
-      FVRunAlert (@"Inspector", @"The item couldn’t be renamed.", problem, @"OK", nil);
+      FVRunAlert (NSLocalizedString(@"Inspector", nil), NSLocalizedString(@"The item couldn’t be renamed.", nil), problem, @"OK", nil);
       [nameField setStringValue:[[paths objectAtIndex:0] lastPathComponent]];
     }
 }

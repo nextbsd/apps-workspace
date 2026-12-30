@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Workspace Help: the book Help shows for Workspace (Help → Workspace
+     Help). The format is XLP; see nextbsd/apps-help's README. Japanese
+     translation, with the same file names, ids and links as ../. -->
+<document>
+<header>
+  <title>Workspace ヘルプ</title>
+</header>
+
+<chapter id="file-viewer" name="ファイルビューアのウインドウ" src="file-viewer.xlp" keywords="window folder finder ウインドウ フォルダ">
+  <section id="moving-around" name="フォルダの移動" src="moving-around.xlp" keywords="go back forward folder path 移動 戻る 進む パス"/>
+  <section id="views" name="リスト、列、アイコン" src="views.xlp" keywords="view list columns icons hidden thumbnails 表示 リスト 列 アイコン 隠しファイル サムネール"/>
+  <section id="locations" name="場所の一覧" src="locations.xlp" keywords="favorites sidebar volumes domains お気に入り サイドバー ボリューム ドメイン"/>
+</chapter>
+<chapter id="working-with-files" name="ファイルの操作" src="files.xlp" keywords="open select rename 開く 選択 名前変更">
+  <section id="copying-and-moving" name="コピーと移動" src="copying.xlp" keywords="copy move paste duplicate replace コピー 移動 ペースト 複製 置き換え"/>
+  <section id="trash" name="ごみ箱と削除" src="trash.xlp" keywords="delete trash undo 削除 ごみ箱 取り消し"/>
+</chapter>
+<chapter id="searching" name="ファイルの検索" src="searching.xlp" keywords="find search 検索"/>
+<chapter id="get-info" name="情報を見る" src="get-info.xlp" keywords="inspector permissions owner インスペクタ アクセス権 所有者"/>
+<chapter id="desktop-preferences" name="デスクトップの環境設定" src="desktop.xlp" keywords="preferences style dock menu appearance dark light desktop icons 環境設定 スタイル メニュー 外観 ダーク ライト アイコン"/>
+<chapter id="safety" name="Workspace がファイルを守るしくみ" src="safety.xlp" keywords="replace copy safe 置き換え コピー 安全"/>
+</document>

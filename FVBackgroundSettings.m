@@ -183,7 +183,7 @@ FVBackgroundLabel (NSRect frame, NSString *text)
 
   [view addSubview:FVBackgroundLabel (NSMakeRect (FVBoxInset, top - FVFieldHeight, 220,
                                                   FVFieldHeight),
-                                      @"Desktop background:")];
+                                      NSLocalizedString(@"Desktop background:", nil))];
   NSScrollView *scroll = AUTORELEASE ([[NSScrollView alloc]
       initWithFrame:NSMakeRect (FVBoxInset, listBottom, 220,
                                 top - FVFieldHeight - FVLabelGap - listBottom)]);
@@ -205,7 +205,7 @@ FVBackgroundLabel (NSRect frame, NSString *text)
   CGFloat x = FVBoxInset + 220 + FVMargin, width = NSWidth (frame) - x - FVBoxInset;
   CGFloat y = top - FVFieldHeight; /* the bottom of the row laid out */
   CGFloat tick = 14; /* a slider's end labels, in the 10-point font */
-  [view addSubview:FVBackgroundLabel (NSMakeRect (x, y, width, FVFieldHeight), @"Speed:")];
+  [view addSubview:FVBackgroundLabel (NSMakeRect (x, y, width, FVFieldHeight), NSLocalizedString(@"Speed:", nil))];
   y -= FVLabelGap + FVFieldHeight;
   speedSlider = [[NSSlider alloc] initWithFrame:NSMakeRect (x, y, width, FVFieldHeight)];
   /* Faster to the right: the slider runs over the negated delay. */
@@ -215,10 +215,10 @@ FVBackgroundLabel (NSRect frame, NSString *text)
   [speedSlider setAction:@selector (chooseSpeed:)];
   [view addSubview:speedSlider];
   y -= tick;
-  NSTextField *slow = FVBackgroundLabel (NSMakeRect (x, y, 60, tick), @"Slow");
+  NSTextField *slow = FVBackgroundLabel (NSMakeRect (x, y, 60, tick), NSLocalizedString(@"Slow", nil));
   [slow setFont:[NSFont systemFontOfSize:10]];
   [view addSubview:slow];
-  NSTextField *fast = FVBackgroundLabel (NSMakeRect (x + width - 60, y, 60, tick), @"Fast");
+  NSTextField *fast = FVBackgroundLabel (NSMakeRect (x + width - 60, y, 60, tick), NSLocalizedString(@"Fast", nil));
   [fast setFont:[NSFont systemFontOfSize:10]];
   [fast setAlignment:NSRightTextAlignment];
   [view addSubview:fast];
@@ -227,7 +227,7 @@ FVBackgroundLabel (NSRect frame, NSString *text)
   everyDisplayCheckbox = [[NSButton alloc]
       initWithFrame:NSMakeRect (x, y, width, FVCheckHeight)];
   [everyDisplayCheckbox setButtonType:NSSwitchButton];
-  [everyDisplayCheckbox setTitle:@"Show on every display"];
+  [everyDisplayCheckbox setTitle:NSLocalizedString(@"Show on every display", nil)];
   [everyDisplayCheckbox setTarget:self];
   [everyDisplayCheckbox setAction:@selector (chooseEveryDisplay:)];
   [view addSubview:everyDisplayCheckbox];
@@ -235,7 +235,7 @@ FVBackgroundLabel (NSRect frame, NSString *text)
   y -= FVStackGap;
   optionsButton = [[NSButton alloc]
       initWithFrame:NSMakeRect (x, y - FVButtonHeight, 140, FVButtonHeight)];
-  [optionsButton setTitle:@"Options…"];
+  [optionsButton setTitle:NSLocalizedString(@"Options…", nil)];
   [optionsButton setTarget:self];
   [optionsButton setAction:@selector (showOptions:)];
   [view addSubview:optionsButton];
@@ -243,7 +243,7 @@ FVBackgroundLabel (NSRect frame, NSString *text)
   /* Solid Color: its colours in place of Options. */
   y -= FVFieldHeight;
   colorLabel = RETAIN (FVBackgroundLabel (NSMakeRect (x, y, width, FVFieldHeight),
-                                          @"Color:"));
+                                          NSLocalizedString(@"Color:", nil)));
   [view addSubview:colorLabel];
   colorCircles = [[FVColorCircles alloc]
       initWithFrame:NSMakeRect (x - FVRing, y - FVLabelGap - (FVCircle + 2 * FVRing),
@@ -264,8 +264,8 @@ FVBackgroundLabel (NSRect frame, NSString *text)
   [view addSubview:FVBackgroundLabel (NSMakeRect (FVBoxInset, FVBoxInset,
                                                   NSWidth (frame) - 2 * FVBoxInset,
                                                   noteHeight),
-                                      @"Backgrounds are InnerSpace modules, installed in\n"
-                                      @"Library/InnerSpace. Changes apply at once.")];
+                                      NSLocalizedString(@"Backgrounds are InnerSpace modules, installed in\n"
+                                      @"Library/InnerSpace. Changes apply at once.", nil))];
   return self;
 }
 
@@ -323,7 +323,7 @@ FVBackgroundLabel (NSRect frame, NSString *text)
       if ([saved isEqual:[NSString stringWithUTF8String:palette[i].name]])
         chosen = i;
     }
-  [colorLabel setStringValue:light ? @"Color in Light:" : @"Color in Dark:"];
+  [colorLabel setStringValue:light ? NSLocalizedString(@"Color in Light:", nil) : NSLocalizedString(@"Color in Dark:", nil)];
   [colorCircles setColors:colors];
   [colorCircles setSelectedIndex:chosen];
   [colorName setStringValue:[NSString stringWithUTF8String:palette[chosen].name]];

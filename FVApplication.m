@@ -133,7 +133,7 @@ FVMenu (NSMenu *root, NSString *title, NSArray *labels, NSArray *actions, NSArra
                     action:NSSelectorFromString ([actions objectAtIndex:i])
              keyEquivalent:[keys objectAtIndex:i]];
   [root setSubmenu:menu forItem:parent];
-  if ([title isEqual:@"Window"])
+  if ([title isEqual:NSLocalizedString (@"Window", nil)])
     [NSApp setWindowsMenu:menu];
 }
 
@@ -279,59 +279,59 @@ FVMigrateFileViewerDefaults (void)
   NSImage *icon = [NSImage imageNamed:@"Workspace.png"];
   if (icon)
     [NSApp setApplicationIconImage:icon];
-  NSMenu *menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:@"Workspace"]);
-  [menu addItemWithTitle:@"About Workspace"
+  NSMenu *menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:NSLocalizedString(@"Workspace", nil)]);
+  [menu addItemWithTitle:NSLocalizedString(@"About Workspace", nil)
                   action:@selector (orderFrontStandardAboutPanel:)
            keyEquivalent:@""];
-  id<NSMenuItem> preferences = [menu addItemWithTitle:@"Preferences…"
+  id<NSMenuItem> preferences = [menu addItemWithTitle:NSLocalizedString(@"Preferences…", nil)
       action:@selector (preferences:) keyEquivalent:@","];
   [preferences setTarget:self];
-  FVMenu (menu, @"File",
-          [NSArray arrayWithObjects:@"New Window", @"Open", @"Open With…",
-                                    @"Open Folder in New Window", @"Show Package Contents",
-                                    @"New Folder", @"Rename", @"Delete Permanently…", @"Get Info",
-                                    @"Add to Favorites", @"Add to Dock", @"Close", nil],
+  FVMenu (menu, NSLocalizedString(@"File", nil),
+          [NSArray arrayWithObjects:NSLocalizedString(@"New Window", nil), NSLocalizedString(@"Open", nil), NSLocalizedString(@"Open With…", nil),
+                                    NSLocalizedString(@"Open Folder in New Window", nil), NSLocalizedString(@"Show Package Contents", nil),
+                                    NSLocalizedString(@"New Folder", nil), NSLocalizedString(@"Rename", nil), NSLocalizedString(@"Delete Permanently…", nil), NSLocalizedString(@"Get Info", nil),
+                                    NSLocalizedString(@"Add to Favorites", nil), NSLocalizedString(@"Add to Dock", nil), NSLocalizedString(@"Close", nil), nil],
           [NSArray arrayWithObjects:@"newWindow:", @"open:", @"openWith:", @"openNewWindow:",
                                     @"packageContents:", @"newFolder:", @"rename:", @"deletePermanently:", @"info:",
                                     @"addFavorite:", @"addToDock:", @"performClose:", nil],
           [NSArray arrayWithObjects:@"n", @"o", @"", @"", @"", @"", @"", @"", @"i", @"t", @"", @"w",
                                     nil]);
   /* Command-Control-T, as on macOS. */
-  [[[[menu itemWithTitle:@"File"] submenu] itemWithTitle:@"Add to Favorites"]
+  [[[[menu itemWithTitle:NSLocalizedString(@"File", nil)] submenu] itemWithTitle:NSLocalizedString(@"Add to Favorites", nil)]
       setKeyEquivalentModifierMask:NSCommandKeyMask | NSControlKeyMask];
   FVMenu (
-      menu, @"Edit",
-      [NSArray arrayWithObjects:@"Undo Last Safe Operation", @"Cut", @"Copy", @"Paste",
-                                @"Select All", @"Copy Path", @"Duplicate", @"Move To…",
-                                @"Move to Trash", @"Delete Permanently…", @"Empty Trash…",
-                                @"Cancel Work", nil],
+      menu, NSLocalizedString(@"Edit", nil),
+      [NSArray arrayWithObjects:NSLocalizedString(@"Undo Last Safe Operation", nil), NSLocalizedString(@"Cut", nil), NSLocalizedString(@"Copy", nil), NSLocalizedString(@"Paste", nil),
+                                NSLocalizedString(@"Select All", nil), NSLocalizedString(@"Copy Path", nil), NSLocalizedString(@"Duplicate", nil), NSLocalizedString(@"Move To…", nil),
+                                NSLocalizedString(@"Move to Trash", nil), NSLocalizedString(@"Delete Permanently…", nil), NSLocalizedString(@"Empty Trash…", nil),
+                                NSLocalizedString(@"Cancel Work", nil), nil],
       [NSArray arrayWithObjects:@"undo:", @"cut:", @"copy:", @"paste:", @"selectAll:", @"copyPath:",
                                 @"duplicate:", @"moveTo:", @"trash:", @"deletePermanently:",
                                 @"emptyTrash:", @"cancel:", nil],
       [NSArray arrayWithObjects:@"z", @"x", @"c", @"v", @"a", @"", @"d", @"", @"", @"", @"", @".", nil]);
-  FVMenu (menu, @"View",
-          [NSArray arrayWithObjects:@"List", @"Columns", @"Icons", @"Larger Icons",
-                                    @"Smaller Icons", @"Show Hidden Files", @"Folders First",
-                                    @"Refresh", @"Search", nil],
+  FVMenu (menu, NSLocalizedString(@"View", nil),
+          [NSArray arrayWithObjects:NSLocalizedString(@"List", nil), NSLocalizedString(@"Columns", nil), NSLocalizedString(@"Icons", nil), NSLocalizedString(@"Larger Icons", nil),
+                                    NSLocalizedString(@"Smaller Icons", nil), NSLocalizedString(@"Show Hidden Files", nil), NSLocalizedString(@"Folders First", nil),
+                                    NSLocalizedString(@"Refresh", nil), NSLocalizedString(@"Search", nil), nil],
           [NSArray arrayWithObjects:@"listMode:", @"columnMode:", @"iconMode:", @"largerIcons:",
                                     @"smallerIcons:", @"toggleHidden:", @"toggleFolders:",
                                     @"refresh:", @"search:", nil],
           [NSArray arrayWithObjects:@"1", @"2", @"3", @"+", @"-", @"h", @"", @"r", @"f", nil]);
-  FVMenu (menu, @"Go",
-          [NSArray arrayWithObjects:@"Back", @"Forward", @"Parent Folder", @"Home",
-                                    @"Go to Folder…", @"Rewind", nil],
+  FVMenu (menu, NSLocalizedString(@"Go", nil),
+          [NSArray arrayWithObjects:NSLocalizedString(@"Back", nil), NSLocalizedString(@"Forward", nil), NSLocalizedString(@"Parent Folder", nil), NSLocalizedString(@"Home", nil),
+                                    NSLocalizedString(@"Go to Folder…", nil), NSLocalizedString(@"Rewind", nil), nil],
           [NSArray arrayWithObjects:@"back:", @"forward:", @"parent:", @"home:", @"go:",
                                     @"rewind:", nil],
           [NSArray arrayWithObjects:@"[", @"]", @"u", @"", @"g", @"r", nil]);
   /* Command-Option-R: Command-R is Refresh. */
-  [[[[menu itemWithTitle:@"Go"] submenu] itemWithTitle:@"Rewind"]
+  [[[[menu itemWithTitle:NSLocalizedString(@"Go", nil)] submenu] itemWithTitle:NSLocalizedString(@"Rewind", nil)]
       setKeyEquivalentModifierMask:NSCommandKeyMask | NSAlternateKeyMask];
-  FVMenu (menu, @"Window", [NSArray arrayWithObject:@"Minimize"],
+  FVMenu (menu, NSLocalizedString(@"Window", nil), [NSArray arrayWithObject:NSLocalizedString(@"Minimize", nil)],
           [NSArray arrayWithObject:@"performMiniaturize:"], [NSArray arrayWithObject:@"m"]);
   /* Workspace's book, Resources/Workspace.help, in Help.app: NSApplication's
      -showHelp: finds it. The NextBSD theme puts the help search, this book
      and NextBSD Help at the top of the menu. */
-  FVMenu (menu, @"Help", [NSArray arrayWithObject:@"Workspace Help"],
+  FVMenu (menu, NSLocalizedString(@"Help", nil), [NSArray arrayWithObject:NSLocalizedString(@"Workspace Help", nil)],
           [NSArray arrayWithObject:@"showHelp:"], [NSArray arrayWithObject:@"?"]);
   /* No Quit: Workspace is the session. The NeXT style's menu ends with
      Log Out, Restart and Shut Down instead (the NextBSD theme), the Mac
@@ -548,7 +548,7 @@ FVMigrateFileViewerDefaults (void)
                                           704 + FVTabTopMargin + FVBottomMargin)
                     styleMask:NSTitledWindowMask | NSClosableWindowMask
                       backing:NSBackingStoreBuffered defer:NO];
-      [preferencesPanel setTitle:@"Preferences"];
+      [preferencesPanel setTitle:NSLocalizedString(@"Preferences", nil)];
       [preferencesPanel setReleasedWhenClosed:NO];
       /* General: the file viewer's settings. Desktop: NextBSD's desktop
          settings, whose defaults come from the theme. Dock: the Dock's
@@ -566,7 +566,7 @@ FVMigrateFileViewerDefaults (void)
           initWithFrame:NSMakeRect (FVBoxInset, top - FVBoxInset - FVCheckHeight,
                                     390, FVCheckHeight)];
       [thumbnailCheckbox setButtonType:NSSwitchButton];
-      [thumbnailCheckbox setTitle:@"Show thumbnails"];
+      [thumbnailCheckbox setTitle:NSLocalizedString(@"Show thumbnails", nil)];
       [thumbnailCheckbox setTarget:self];
       [thumbnailCheckbox setAction:@selector (toggleThumbnails:)];
       [general addSubview:thumbnailCheckbox];
@@ -575,7 +575,7 @@ FVMigrateFileViewerDefaults (void)
                                     top - FVBoxInset - FVCheckSpacing - FVCheckHeight,
                                     390, FVCheckHeight)];
       [hiddenFilesCheckbox setButtonType:NSSwitchButton];
-      [hiddenFilesCheckbox setTitle:@"Show hidden files and directories"];
+      [hiddenFilesCheckbox setTitle:NSLocalizedString(@"Show hidden files and directories", nil)];
       [hiddenFilesCheckbox setTarget:self];
       [hiddenFilesCheckbox setAction:@selector (toggleHiddenFiles:)];
       [general addSubview:hiddenFilesCheckbox];
@@ -583,7 +583,7 @@ FVMigrateFileViewerDefaults (void)
           selector:@selector (hiddenFilesPreferencesChanged:) name:@"FVHiddenFilesChanged" object:nil];
       NSTextField *label = AUTORELEASE ([[NSTextField alloc]
           initWithFrame:NSMakeRect (FVBoxInset, FVBoxInset, 380, FVFieldHeight)]);
-      [label setStringValue:@"Changes apply to all open windows."];
+      [label setStringValue:NSLocalizedString(@"Changes apply to all open windows.", nil)];
       [label setEditable:NO];
       [label setSelectable:NO];
       [label setBordered:NO];
@@ -591,22 +591,22 @@ FVMigrateFileViewerDefaults (void)
       [label setDrawsBackground:NO];
       [general addSubview:label];
       NSTabViewItem *item = AUTORELEASE ([[NSTabViewItem alloc] initWithIdentifier:@"General"]);
-      [item setLabel:@"General"];
+      [item setLabel:NSLocalizedString(@"General", nil)];
       [item setView:general];
       [tabs addTabViewItem:item];
       desktopSettings = [[FVDesktopSettings alloc] initWithFrame:page];
       item = AUTORELEASE ([[NSTabViewItem alloc] initWithIdentifier:@"Desktop"]);
-      [item setLabel:@"Desktop"];
+      [item setLabel:NSLocalizedString(@"Desktop", nil)];
       [item setView:[desktopSettings view]];
       [tabs addTabViewItem:item];
       dockSettings = [[FVDockSettings alloc] initWithFrame:page];
       item = AUTORELEASE ([[NSTabViewItem alloc] initWithIdentifier:@"Dock"]);
-      [item setLabel:@"Dock"];
+      [item setLabel:NSLocalizedString(@"Dock", nil)];
       [item setView:[dockSettings view]];
       [tabs addTabViewItem:item];
       backgroundSettings = [[FVBackgroundSettings alloc] initWithFrame:page];
       item = AUTORELEASE ([[NSTabViewItem alloc] initWithIdentifier:@"Background"]);
-      [item setLabel:@"Background"];
+      [item setLabel:NSLocalizedString(@"Background", nil)];
       [item setView:[backgroundSettings view]];
       [tabs addTabViewItem:item];
 

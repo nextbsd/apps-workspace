@@ -87,7 +87,7 @@ NSString *
 FVSizeString (unsigned long long bytes)
 {
   if (bytes < 1000)
-    return [NSString stringWithFormat:bytes == 1 ? @"%llu byte" : @"%llu bytes", bytes];
+    return [NSString stringWithFormat:bytes == 1 ? NSLocalizedString(@"%llu byte", nil) : NSLocalizedString(@"%llu bytes", nil), bytes];
   NSArray *units = [NSArray arrayWithObjects:@"KB", @"MB", @"GB", @"TB", @"PB", nil];
   double value = bytes / 1000.0;
   NSUInteger unit = 0;
@@ -166,7 +166,7 @@ FVItemsPhrase (NSArray *sources)
 {
   if ([sources count] == 1 && [[sources objectAtIndex:0] isKindOfClass:[NSString class]])
     return [NSString stringWithFormat:@"“%@”", [[sources objectAtIndex:0] lastPathComponent]];
-  return [NSString stringWithFormat:@"%lu items", (unsigned long)[sources count]];
+  return [NSString stringWithFormat:NSLocalizedString(@"%lu items", nil), (unsigned long)[sources count]];
 }
 
 @implementation FVProgressPanel
@@ -219,7 +219,7 @@ FVItemsPhrase (NSArray *sources)
                     styleMask:NSTitledWindowMask
                       backing:NSBackingStoreBuffered
                         defer:NO];
-      [panel setTitle:@"Processes"];
+      [panel setTitle:NSLocalizedString(@"Processes", nil)];
       [panel setReleasedWhenClosed:NO];
       [panel setBecomesKeyOnlyIfNeeded:YES];
       [panel setHidesOnDeactivate:NO];
@@ -259,17 +259,17 @@ FVItemsPhrase (NSArray *sources)
   NSString *folder = [NSString stringWithFormat:@"“%@”", [destination lastPathComponent]];
   NSString *text;
   if ([kind isEqual:@"copy"])
-    text = [NSString stringWithFormat:@"Copying %@ to %@", items, folder];
+    text = [NSString stringWithFormat:NSLocalizedString(@"Copying %@ to %@", nil), items, folder];
   else if ([kind isEqual:@"move"])
-    text = [NSString stringWithFormat:@"Moving %@ to %@", items, folder];
+    text = [NSString stringWithFormat:NSLocalizedString(@"Moving %@ to %@", nil), items, folder];
   else if ([kind isEqual:@"restore"])
-    text = [NSString stringWithFormat:@"Restoring %@ to %@", items, folder];
+    text = [NSString stringWithFormat:NSLocalizedString(@"Restoring %@ to %@", nil), items, folder];
   else if ([kind isEqual:@"duplicate"])
-    text = [NSString stringWithFormat:@"Duplicating %@", items];
+    text = [NSString stringWithFormat:NSLocalizedString(@"Duplicating %@", nil), items];
   else if ([kind isEqual:@"trash"])
-    text = [NSString stringWithFormat:@"Moving %@ to the Trash", items];
+    text = [NSString stringWithFormat:NSLocalizedString(@"Moving %@ to the Trash", nil), items];
   else if ([kind isEqual:@"delete"])
-    text = [NSString stringWithFormat:@"Deleting %@", items];
+    text = [NSString stringWithFormat:NSLocalizedString(@"Deleting %@", nil), items];
   else
     return;
   FVProgressRow *row = AUTORELEASE ([[FVProgressRow alloc] init]);
@@ -297,7 +297,7 @@ FVItemsPhrase (NSArray *sources)
                                    FVProgressWidth - FVMargin - FVButtonMinWidth,
                                    top + FVFieldHeight + FVLabelGap,
                                    FVButtonMinWidth, FVButtonHeight)]);
-  [row->stop setTitle:@"Stop"];
+  [row->stop setTitle:NSLocalizedString(@"Stop", nil)];
   [row->stop setTarget:owner];
   [row->stop setAction:@selector (stopOperation:)];
   [row->view addSubview:row->stop];
@@ -305,7 +305,7 @@ FVItemsPhrase (NSArray *sources)
                                              top + FVFieldHeight + FVLabelGap
                                              + FVButtonHeight + FVLabelGap,
                                              inner, 20),
-                              @"Preparing…",
+                              NSLocalizedString(@"Preparing…", nil),
                               [NSFont systemFontOfSize:[NSFont smallSystemFontSize]]);
   [row->view addSubview:row->detail];
   [rows addObject:row];
@@ -332,7 +332,7 @@ FVItemsPhrase (NSArray *sources)
 - (void)updateOperation:(id)operation progress:(NSDictionary *)progress
 {
   FVProgressRow *row = [self rowForOperation:operation];
-  if (!row || ![[row->stop title] isEqual:@"Stop"])
+  if (!row || ![[row->stop title] isEqual:NSLocalizedString (@"Stop", nil)])
     return;
   unsigned long long done = [[progress objectForKey:@"bytesDone"] unsignedLongLongValue];
   unsigned long long total = [[progress objectForKey:@"bytesTotal"] unsignedLongLongValue];
@@ -341,7 +341,7 @@ FVItemsPhrase (NSArray *sources)
   NSString *name = [progress objectForKey:@"name"];
   if ([[progress objectForKey:@"preparing"] boolValue])
     {
-      [row->detail setStringValue:@"Preparing…"];
+      [row->detail setStringValue:NSLocalizedString(@"Preparing…", nil)];
       return;
     }
   unsigned long long entries = [[progress objectForKey:@"entriesDone"] unsignedLongLongValue];
@@ -358,11 +358,11 @@ FVItemsPhrase (NSArray *sources)
     }
   [row->bar setDoubleValue:MIN (1, fraction)];
   NSString *position = total
-      ? [NSString stringWithFormat:@"%@ of %@", FVSizeString (done), FVSizeString (total)]
+      ? [NSString stringWithFormat:NSLocalizedString(@"%@ of %@", nil), FVSizeString (done), FVSizeString (total)]
       : entriesTotal > count
-      ? [NSString stringWithFormat:@"%@ of %@ items", FVCountString (MIN (entries + 1, entriesTotal)),
+      ? [NSString stringWithFormat:NSLocalizedString(@"%@ of %@ items", nil), FVCountString (MIN (entries + 1, entriesTotal)),
                                    FVCountString (entriesTotal)]
-      : [NSString stringWithFormat:@"%lu of %lu", (unsigned long)MIN (index + 1, count),
+      : [NSString stringWithFormat:NSLocalizedString(@"%lu of %lu", nil), (unsigned long)MIN (index + 1, count),
                                    (unsigned long)count];
   [row->detail setStringValue:[name length]
       ? [NSString stringWithFormat:@"%@ — %@", name, position] : position];
@@ -375,9 +375,9 @@ FVItemsPhrase (NSArray *sources)
   FVProgressRow *row = [self rowForOperation:operation];
   if (!row)
     return;
-  [row->stop setTitle:@"Stopping…"];
+  [row->stop setTitle:NSLocalizedString(@"Stopping…", nil)];
   [row->stop setEnabled:NO];
-  [row->detail setStringValue:@"Stopping. Items already finished stay where they are."];
+  [row->detail setStringValue:NSLocalizedString(@"Stopping. Items already finished stay where they are.", nil)];
 }
 
 - (void)endOperation:(id)operation
@@ -404,7 +404,7 @@ FVDateString (NSDate *date)
 {
   static NSDateFormatter *formatter = nil;
   if (!date)
-    return @"Unknown date";
+    return NSLocalizedString(@"Unknown date", nil);
   if (!formatter)
     {
       formatter = [[NSDateFormatter alloc] init];
@@ -424,14 +424,14 @@ FVConflictDescription (NSString *path, NSDictionary *attributes)
     {
       NSUInteger count = [[[NSFileManager defaultManager] contentsOfDirectoryAtPath:path
                                                                               error:NULL] count];
-      return [NSString stringWithFormat:count == 1 ? @"Folder, %lu item" : @"Folder, %lu items",
+      return [NSString stringWithFormat:count == 1 ? NSLocalizedString(@"Folder, %lu item", nil) : NSLocalizedString(@"Folder, %lu items", nil),
                                         (unsigned long)count];
     }
   if ([type isEqual:NSFileTypeSymbolicLink])
-    return @"Symbolic link";
+    return NSLocalizedString(@"Symbolic link", nil);
   NSString *extension = [path pathExtension];
   NSString *kind = [extension length]
-      ? [NSString stringWithFormat:@"%@ file", [extension uppercaseString]] : @"File";
+      ? [NSString stringWithFormat:NSLocalizedString(@"%@ file", nil), [extension uppercaseString]] : NSLocalizedString(@"File", nil);
   return [NSString stringWithFormat:@"%@, %@", kind, FVSizeString ([attributes fileSize])];
 }
 
@@ -462,7 +462,7 @@ static const CGFloat FVConflictHeight = FVTopMargin + 44 + FVLabelGap + FVFieldH
   CGFloat top = FVConflictItemsTop;
   NSFont *small = [NSFont systemFontOfSize:[NSFont smallSystemFontSize]];
   NSTextField *label = FVPanelLabel (FVRectFromTop (FVConflictHeight, x, top, width, 18),
-                                     newer ? [caption stringByAppendingString:@" — newer"] : caption,
+                                     newer ? [caption stringByAppendingString:NSLocalizedString(@" — newer", nil)] : caption,
                                      small);
   [label setTextColor:color];
   [content addSubview:label];
@@ -483,11 +483,11 @@ static const CGFloat FVConflictHeight = FVTopMargin + 44 + FVLabelGap + FVFieldH
   NSTextField *kind = FVPanelLabel (FVRectFromTop (FVConflictHeight, textX, top + 20,
                                                    textWidth, 18),
                                     attributes ? FVConflictDescription (path, attributes)
-                                               : @"Unavailable",
+                                               : NSLocalizedString(@"Unavailable", nil),
                                     small);
   [kind setTextColor:color];
   [content addSubview:kind];
-  NSString *modified = [NSString stringWithFormat:@"Modified %@",
+  NSString *modified = [NSString stringWithFormat:NSLocalizedString(@"Modified %@", nil),
                                                   FVDateString ([attributes fileModificationDate])];
   NSTextField *date = FVPanelLabel (FVRectFromTop (FVConflictHeight, textX, top + 38,
                                                    textWidth, 18),
@@ -510,14 +510,14 @@ static const CGFloat FVConflictHeight = FVTopMargin + 44 + FVLabelGap + FVFieldH
                                            styleMask:NSTitledWindowMask
                                              backing:NSBackingStoreBuffered
                                                defer:NO];
-  [panel setTitle:move ? @"Move" : @"Copy"];
+  [panel setTitle:move ? NSLocalizedString(@"Move", nil) : NSLocalizedString(@"Copy", nil)];
   NSView *content = [panel contentView];
   NSColor *color = FVDialogTextColor (panel);
   NSString *folder = [[destination stringByDeletingLastPathComponent] lastPathComponent];
   NSTextField *heading = FVPanelLabel (
       FVRectFromTop (FVConflictHeight, FVMargin, FVTopMargin,
                      FVConflictWidth - 2 * FVMargin, 44),
-      [NSString stringWithFormat:@"An item named “%@” already exists in “%@”.",
+      [NSString stringWithFormat:NSLocalizedString(@"An item named “%@” already exists in “%@”.", nil),
                                  [destination lastPathComponent], folder],
       [NSFont boldSystemFontOfSize:15]);
   [[heading cell] setWraps:YES];
@@ -527,8 +527,8 @@ static const CGFloat FVConflictHeight = FVTopMargin + 44 + FVLabelGap + FVFieldH
   NSTextField *question = FVPanelLabel (
       FVRectFromTop (FVConflictHeight, FVMargin, FVTopMargin + 44 + FVLabelGap,
                      FVConflictWidth - 2 * FVMargin, FVFieldHeight),
-      [NSString stringWithFormat:@"Do you want to replace it with the one you’re %@?",
-                                 move ? @"moving" : @"copying"],
+      [NSString stringWithFormat:NSLocalizedString(@"Do you want to replace it with the one you’re %@?", nil),
+                                 move ? NSLocalizedString(@"moving", nil) : NSLocalizedString(@"copying", nil)],
       [NSFont systemFontOfSize:[NSFont systemFontSize]]);
   [question setTextColor:color];
   [content addSubview:question];
@@ -539,12 +539,12 @@ static const CGFloat FVConflictHeight = FVTopMargin + 44 + FVLabelGap + FVFieldH
       ? [[existing fileModificationDate] compare:[incoming fileModificationDate]]
       : NSOrderedSame;
   [self addItem:destination
-         caption:@"Existing item"
+         caption:NSLocalizedString(@"Existing item", nil)
       attributes:existing
            newer:order == NSOrderedDescending
                x:FVMargin];
   [self addItem:source
-         caption:move ? @"Item you’re moving" : @"Item you’re copying"
+         caption:move ? NSLocalizedString(@"Item you’re moving", nil) : NSLocalizedString(@"Item you’re copying", nil)
       attributes:incoming
            newer:order == NSOrderedAscending
                x:FVMargin + FVConflictColumn + FVStackGap];
@@ -552,8 +552,8 @@ static const CGFloat FVConflictHeight = FVTopMargin + 44 + FVLabelGap + FVFieldH
       FVRectFromTop (FVConflictHeight, FVMargin,
                      FVConflictItemsTop + 18 + FVLabelGap + 56 + FVGroupGap,
                      FVConflictWidth - 2 * FVMargin, 36),
-      @"Replace keeps the old item beside the new one, named “Workspace replaced item…”. "
-      @"Folders are replaced, not merged.",
+      NSLocalizedString(@"Replace keeps the old item beside the new one, named “Workspace replaced item…”. "
+      @"Folders are replaced, not merged.", nil),
       [NSFont systemFontOfSize:[NSFont smallSystemFontSize]]);
   [[note cell] setWraps:YES];
   [[note cell] setLineBreakMode:NSLineBreakByWordWrapping];
@@ -563,14 +563,14 @@ static const CGFloat FVConflictHeight = FVTopMargin + 44 + FVLabelGap + FVFieldH
       initWithFrame:NSMakeRect (FVMargin, FVBottomMargin + FVButtonHeight + FVGroupGap,
                                 260, FVCheckHeight)];
   [applyToAll setButtonType:NSSwitchButton];
-  [applyToAll setTitle:[NSString stringWithFormat:@"Apply to all (%lu more %@)",
+  [applyToAll setTitle:[NSString stringWithFormat:NSLocalizedString(@"Apply to all (%lu more %@)", nil),
                                                   (unsigned long)remaining,
-                                                  remaining == 1 ? @"item" : @"items"]];
+                                                  remaining == 1 ? NSLocalizedString(@"item", nil) : NSLocalizedString(@"items", nil)]];
   if (remaining)
     [content addSubview:applyToAll];
   /* Stop on the left; Skip, Replace and Keep Both, the default, at the
      right. */
-  NSArray *titles = [NSArray arrayWithObjects:@"Keep Both", @"Skip", @"Replace", @"Stop", nil];
+  NSArray *titles = [NSArray arrayWithObjects:NSLocalizedString(@"Keep Both", nil), NSLocalizedString(@"Skip", nil), NSLocalizedString(@"Replace", nil), NSLocalizedString(@"Stop", nil), nil];
   CGFloat right = FVConflictWidth - FVMargin - FVButtonMinWidth;
   CGFloat xs[] = { right, right - 2 * (FVButtonMinWidth + FVButtonGap),
                    right - (FVButtonMinWidth + FVButtonGap), FVMargin };
@@ -685,13 +685,13 @@ FVApplicationName (NSString *application)
       [others addObject:[all objectAtIndex:i]];
   if ([recommended count])
     {
-      [self addHeading:@"Recommended"];
+      [self addHeading:NSLocalizedString(@"Recommended", nil)];
       for (i = 0; i < [recommended count]; i++)
         [self addApplication:[recommended objectAtIndex:i]];
     }
   if ([others count])
     {
-      [self addHeading:[recommended count] ? @"Other Applications" : @"All Applications"];
+      [self addHeading:[recommended count] ? NSLocalizedString(@"Other Applications", nil) : NSLocalizedString(@"All Applications", nil)];
       for (i = 0; i < [others count]; i++)
         [self addApplication:[others objectAtIndex:i]];
     }
@@ -703,11 +703,11 @@ FVApplicationName (NSString *application)
   NSString *saved = [FVLauncher defaultApplicationForFile:file];
   NSString *extension = [[file pathExtension] lowercaseString];
   [savedLabel setStringValue:saved
-      ? [NSString stringWithFormat:@".%@ files always open with %@.", extension,
+      ? [NSString stringWithFormat:NSLocalizedString(@".%@ files always open with %@.", nil), extension,
                                    FVApplicationName (saved)]
-      : ([extension length] ? [NSString stringWithFormat:@"No application is saved for .%@ files.",
+      : ([extension length] ? [NSString stringWithFormat:NSLocalizedString(@"No application is saved for .%@ files.", nil),
                                                          extension]
-                            : @"A file without an extension can’t have a saved application.")];
+                            : NSLocalizedString(@"A file without an extension can’t have a saved application.", nil))];
   [resetButton setHidden:saved == nil];
 }
 
@@ -730,14 +730,14 @@ static const CGFloat FVOpenWithBelowList = FVStackGap + FVButtonHeight + FVStack
                                            styleMask:NSTitledWindowMask
                                              backing:NSBackingStoreBuffered
                                                defer:NO];
-  [panel setTitle:@"Open With"];
+  [panel setTitle:NSLocalizedString(@"Open With", nil)];
   [panel setDelegate:(id)self];
   NSView *content = [panel contentView];
   NSColor *color = FVDialogTextColor (panel);
   NSTextField *heading = FVPanelLabel (
       FVRectFromTop (FVOpenWithHeight, FVMargin, FVTopMargin, FVOpenWithWidth - 2 * FVMargin,
                      40),
-      [NSString stringWithFormat:@"Choose an application to open “%@”.", [path lastPathComponent]],
+      [NSString stringWithFormat:NSLocalizedString(@"Choose an application to open “%@”.", nil), [path lastPathComponent]],
       [NSFont boldSystemFontOfSize:15]);
   [[heading cell] setWraps:YES];
   [[heading cell] setLineBreakMode:NSLineBreakByWordWrapping];
@@ -771,10 +771,10 @@ static const CGFloat FVOpenWithBelowList = FVStackGap + FVButtonHeight + FVStack
   CGFloat y = FVOpenWithBelowList - FVStackGap - FVButtonHeight; /* the row's bottom */
   NSButton *other = AUTORELEASE ([[NSButton alloc]
       initWithFrame:NSMakeRect (FVMargin, y, 110, FVButtonHeight)]);
-  [other setTitle:@"Other…"];
+  [other setTitle:NSLocalizedString(@"Other…", nil)];
   [other setTarget:self];
   [other setAction:@selector (browse:)];
-  [other setToolTip:@"Choose an application bundle that isn’t listed"];
+  [other setToolTip:NSLocalizedString(@"Choose an application bundle that isn’t listed", nil)];
   [content addSubview:other];
   NSString *extension = [[path pathExtension] lowercaseString];
   y -= FVStackGap + FVCheckHeight;
@@ -782,8 +782,8 @@ static const CGFloat FVOpenWithBelowList = FVStackGap + FVButtonHeight + FVStack
       initWithFrame:NSMakeRect (FVMargin, y, FVOpenWithWidth - 2 * FVMargin, FVCheckHeight)];
   [always setButtonType:NSSwitchButton];
   [always setTitle:[extension length]
-      ? [NSString stringWithFormat:@"Always open .%@ files with this application", extension]
-      : @"Always open with this application"];
+      ? [NSString stringWithFormat:NSLocalizedString(@"Always open .%@ files with this application", nil), extension]
+      : NSLocalizedString(@"Always open with this application", nil)];
   [always setEnabled:[extension length] > 0];
   [content addSubview:always];
   y -= FVStackGap + FVButtonHeight;
@@ -796,15 +796,15 @@ static const CGFloat FVOpenWithBelowList = FVStackGap + FVButtonHeight + FVStack
   [content addSubview:savedLabel];
   resetButton = [[NSButton alloc]
       initWithFrame:NSMakeRect (right, y, FVButtonMinWidth, FVButtonHeight)];
-  [resetButton setTitle:@"Reset"];
+  [resetButton setTitle:NSLocalizedString(@"Reset", nil)];
   [resetButton setTarget:self];
   [resetButton setAction:@selector (reset:)];
-  [resetButton setToolTip:@"Forget the saved application; Workspace will ask again"];
+  [resetButton setToolTip:NSLocalizedString(@"Forget the saved application; Workspace will ask again", nil)];
   [content addSubview:resetButton];
   NSButton *cancel = AUTORELEASE ([[NSButton alloc]
       initWithFrame:NSMakeRect (right - FVButtonGap - FVButtonMinWidth, FVBottomMargin,
                                 FVButtonMinWidth, FVButtonHeight)]);
-  [cancel setTitle:@"Cancel"];
+  [cancel setTitle:NSLocalizedString(@"Cancel", nil)];
   [cancel setTag:1];
   [cancel setKeyEquivalent:@"\e"];
   [cancel setTarget:self];
@@ -812,7 +812,7 @@ static const CGFloat FVOpenWithBelowList = FVStackGap + FVButtonHeight + FVStack
   [content addSubview:cancel];
   openButton = [[NSButton alloc]
       initWithFrame:NSMakeRect (right, FVBottomMargin, FVButtonMinWidth, FVButtonHeight)];
-  [openButton setTitle:@"Open"];
+  [openButton setTitle:NSLocalizedString(@"Open", nil)];
   [openButton setTag:0];
   [openButton setKeyEquivalent:@"\r"];
   [openButton setTarget:self];
@@ -889,7 +889,7 @@ static const CGFloat FVOpenWithBelowList = FVStackGap + FVButtonHeight + FVStack
 - (void)browse:(id)sender
 {
   NSOpenPanel *picker = [NSOpenPanel openPanel];
-  [picker setTitle:@"Choose an Application"];
+  [picker setTitle:NSLocalizedString(@"Choose an Application", nil)];
   [picker setCanChooseDirectories:YES];
   [picker setCanChooseFiles:YES];
   [picker setAllowsMultipleSelection:NO];
@@ -904,7 +904,7 @@ static const CGFloat FVOpenWithBelowList = FVStackGap + FVButtonHeight + FVStack
     return;
   if (![self selectApplication:app])
     {
-      [rows insertObject:[NSDictionary dictionaryWithObject:@"Chosen" forKey:@"heading"] atIndex:0];
+      [rows insertObject:[NSDictionary dictionaryWithObject:NSLocalizedString(@"Chosen", nil) forKey:@"heading"] atIndex:0];
       NSDictionary *entry;
       [self addApplication:app];
       entry = RETAIN ([rows lastObject]);

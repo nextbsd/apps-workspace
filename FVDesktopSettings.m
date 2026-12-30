@@ -123,23 +123,23 @@ static NSArray *
 FVValueTitles (NSString *key)
 {
   if ([key isEqual:FVMinimizeStyleKey])
-    return [NSArray arrayWithObjects:@"NeXT miniwindows", @"WindowServer previews",
-                                     @"Into the Dock", nil];
+    return [NSArray arrayWithObjects:NSLocalizedString(@"NeXT miniwindows", nil), NSLocalizedString(@"WindowServer previews", nil),
+                                     NSLocalizedString(@"Into the Dock", nil), nil];
   if ([key isEqual:FVDockPositionKey])
-    return [NSArray arrayWithObjects:@"Right", @"Left", @"Top", @"Bottom", nil];
+    return [NSArray arrayWithObjects:NSLocalizedString(@"Right", nil), NSLocalizedString(@"Left", nil), NSLocalizedString(@"Top", nil), NSLocalizedString(@"Bottom", nil), nil];
   if ([key isEqual:FVMenuStyleKey])
-    return [NSArray arrayWithObjects:@"NeXT", @"Mac (menu bar)",
-                                     @"Windows (in each window)", nil];
+    return [NSArray arrayWithObjects:@"NeXT", NSLocalizedString(@"Mac (menu bar)", nil),
+                                     NSLocalizedString(@"Windows (in each window)", nil), nil];
   if ([key isEqual:FVDockStyleKey])
-    return [NSArray arrayWithObjects:@"NeXT", @"Original NeXT", @"Mac", @"Windows", nil];
+    return [NSArray arrayWithObjects:@"NeXT", NSLocalizedString(@"Original NeXT", nil), NSLocalizedString(@"Mac", nil), NSLocalizedString(@"Windows", nil), nil];
   if ([key isEqual:FVScrollerStyleKey])
-    return [NSArray arrayWithObjects:@"NeXT", @"Mac", @"Windows", nil];
+    return [NSArray arrayWithObjects:@"NeXT", NSLocalizedString(@"Mac", nil), NSLocalizedString(@"Windows", nil), nil];
   if ([key isEqual:FVAppearanceKey])
-    return [NSArray arrayWithObjects:@"Dark", @"Light", nil];
+    return [NSArray arrayWithObjects:NSLocalizedString(@"Dark", nil), NSLocalizedString(@"Light", nil), nil];
   if ([key isEqual:FVWindowStyleKey])
-    return [NSArray arrayWithObjects:@"NeXT", @"Mac", @"Windows", nil];
+    return [NSArray arrayWithObjects:@"NeXT", NSLocalizedString(@"Mac", nil), NSLocalizedString(@"Windows", nil), nil];
   if ([key isEqual:FVDesktopIconsKey])
-    return [NSArray arrayWithObjects:@"Files and folders", @"Files, folders and disks", nil];
+    return [NSArray arrayWithObjects:NSLocalizedString(@"Files and folders", nil), NSLocalizedString(@"Files, folders and disks", nil), nil];
   return nil;
 }
 
@@ -569,9 +569,9 @@ FVLabel (NSRect frame, NSString *text)
   /* The style presets, each a picture of its desktop: a starting point
      the settings below can change. */
   [view addSubview:FVLabel (NSMakeRect (FVBoxInset, y, 300, FVFieldHeight),
-                            @"Choose your style:")];
+                            NSLocalizedString(@"Choose your style:", nil))];
   presetButtons = [[NSMutableArray alloc] init];
-  NSArray *presetNames = [NSArray arrayWithObjects:@"NeXT", @"Mac", @"Windows", nil];
+  NSArray *presetNames = [NSArray arrayWithObjects:@"NeXT", NSLocalizedString(@"Mac", nil), NSLocalizedString(@"Windows", nil), nil];
   CGFloat column = (NSWidth (frame) - 2 * FVBoxInset) / 3;
   NSUInteger i;
   for (i = 0; i < 3; i++)
@@ -593,14 +593,14 @@ FVLabel (NSRect frame, NSString *text)
     }
   y -= FVLabelGap + 108 + FVGroupGap + FVFieldHeight;
 
-  dockPopUp = [self popUpForKey:FVDockPositionKey label:@"Dock position:" row:y];
+  dockPopUp = [self popUpForKey:FVDockPositionKey label:NSLocalizedString(@"Dock position:", nil) row:y];
   y -= step;
   /* NeXT floating menus with tear-off, a menu in every window, or a Mac
      menu bar along the top; running apps switch at once (the NextBSD
      backend, libs-back#3). */
-  menuPopUp = [self popUpForKey:FVMenuStyleKey label:@"Menu style:" row:y];
+  menuPopUp = [self popUpForKey:FVMenuStyleKey label:NSLocalizedString(@"Menu style:", nil) row:y];
   y -= step;
-  minimizePopUp = [self popUpForKey:FVMinimizeStyleKey label:@"Minimize windows:" row:y];
+  minimizePopUp = [self popUpForKey:FVMinimizeStyleKey label:NSLocalizedString(@"Minimize windows:", nil) row:y];
   y -= step;
   /* NBDockStyle, named for the presets: NeXT, a tile behind each icon
      (the theme's common_Tile) and no lines between the Dock's sections
@@ -608,22 +608,22 @@ FVLabel (NSRect frame, NSString *text)
      with GNUstep's grey tile, as NeXTSTEP's Dock was, which the Light
      appearance chooses; Mac, the lines on a see-through panel, as macOS's
      Dock has; Windows, a taskbar across the bottom as Windows 11's. */
-  dockStylePopUp = [self popUpForKey:FVDockStyleKey label:@"Dock style:" row:y];
+  dockStylePopUp = [self popUpForKey:FVDockStyleKey label:NSLocalizedString(@"Dock style:", nil) row:y];
   y -= step;
   /* NBScrollerStyle: NeXTSTEP's scrollers on the left with both arrows
      at the bottom, or on the right as on a Mac, with the arrows together
      or one at each end. */
-  scrollerStylePopUp = [self popUpForKey:FVScrollerStyleKey label:@"Scroller style:" row:y];
+  scrollerStylePopUp = [self popUpForKey:FVScrollerStyleKey label:NSLocalizedString(@"Scroller style:", nil) row:y];
   y -= step;
-  windowStylePopUp = [self popUpForKey:FVWindowStyleKey label:@"Window style:" row:y];
+  windowStylePopUp = [self popUpForKey:FVWindowStyleKey label:NSLocalizedString(@"Window style:", nil) row:y];
   y -= step;
-  appearancePopUp = [self popUpForKey:FVAppearanceKey label:@"Appearance:" row:y];
+  appearancePopUp = [self popUpForKey:FVAppearanceKey label:NSLocalizedString(@"Appearance:", nil) row:y];
   y -= step;
-  desktopIconsPopUp = [self popUpForKey:FVDesktopIconsKey label:@"Desktop icons:" row:y];
+  desktopIconsPopUp = [self popUpForKey:FVDesktopIconsKey label:NSLocalizedString(@"Desktop icons:", nil) row:y];
 
   [view addSubview:FVLabel (NSMakeRect (FVBoxInset, FVBoxInset,
                                         NSWidth (frame) - 2 * FVBoxInset, 36),
-                            @"The theme sets the defaults; changes apply at once.")];
+                            NSLocalizedString(@"The theme sets the defaults; changes apply at once.", nil))];
 
   /* The theme's defaults show in the "Use theme default" items. */
   [[NSNotificationCenter defaultCenter] addObserver:self
@@ -692,8 +692,8 @@ FVLabel (NSRect frame, NSString *text)
     }
   [popUp removeAllItems];
   [popUp addItemWithTitle:[NSString stringWithFormat:[key isEqual:FVDesktopIconsKey]
-                                                          ? @"Use style default (%@)"
-                                                          : @"Use theme default (%@)",
+                                                          ? NSLocalizedString(@"Use style default (%@)", nil)
+                                                          : NSLocalizedString(@"Use theme default (%@)", nil),
       FVTitleForValue (key, theme)]];
   [[popUp lastItem] setRepresentedObject:nil];
   for (i = 0; i < [values count]; i++)
@@ -706,7 +706,7 @@ FVLabel (NSRect frame, NSString *text)
   index = user ? [popUp indexOfItemWithRepresentedObject:user] : -1;
   [popUp selectItemAtIndex:index < 0 ? 0 : index];
   if (dock)
-    [popUp setToolTip:noTop ? @"The Dock can't be at the top with the Mac menu bar." : nil];
+    [popUp setToolTip:noTop ? NSLocalizedString(@"The Dock can't be at the top with the Mac menu bar.", nil) : nil];
 }
 
 - (void)selectValue:(NSString *)value inPopUp:(NSPopUpButton *)popUp
@@ -715,7 +715,7 @@ FVLabel (NSRect frame, NSString *text)
   if (i < 0)
     {
       /* A value set elsewhere (wsctl, a plist): show it as it is. */
-      [popUp addItemWithTitle:[NSString stringWithFormat:@"%@ pixels", value]];
+      [popUp addItemWithTitle:[NSString stringWithFormat:NSLocalizedString(@"%@ pixels", nil), value]];
       [[popUp lastItem] setRepresentedObject:value];
       i = [popUp numberOfItems] - 1;
     }

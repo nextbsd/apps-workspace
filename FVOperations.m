@@ -57,7 +57,7 @@ FVError (NSError **error, NSString *message)
 {
   if (error)
     *error =
-        [NSError errorWithDomain:@"Workspace"
+        [NSError errorWithDomain:NSLocalizedString(@"Workspace", nil)
                             code:errno
                         userInfo:[NSDictionary dictionaryWithObject:message
                                                              forKey:NSLocalizedDescriptionKey]];
@@ -163,8 +163,8 @@ FVCopyName (NSString *folder, NSString *name)
   NSString *dest;
   do
     {
-      NSString *copy = n == 1 ? [base stringByAppendingString:@" copy"]
-                              : [base stringByAppendingFormat:@" copy %lu", (unsigned long)n];
+      NSString *copy = n == 1 ? [base stringByAppendingString:NSLocalizedString(@" copy", nil)]
+                              : [base stringByAppendingFormat:NSLocalizedString(@" copy %lu", nil), (unsigned long)n];
       if ([extension length])
         copy = [copy stringByAppendingPathExtension:extension];
       dest = [folder stringByAppendingPathComponent:copy];
@@ -190,8 +190,8 @@ FVRestoredName (NSString *folder, NSString *name)
   NSString *dest;
   do
     {
-      NSString *restored = n == 1 ? [base stringByAppendingString:@" (restored)"]
-                                  : [base stringByAppendingFormat:@" (restored %lu)",
+      NSString *restored = n == 1 ? [base stringByAppendingString:NSLocalizedString(@" (restored)", nil)]
+                                  : [base stringByAppendingFormat:NSLocalizedString(@" (restored %lu)", nil),
                                                                   (unsigned long)n];
       if ([extension length])
         restored = [restored stringByAppendingPathExtension:extension];
@@ -251,7 +251,7 @@ FVCopyAt (int srcDir, const char *s, NSString *src, int dstDir, const char *d, N
           NSString *relative, NSError **error)
 {
   if ([job cancelled])
-    return FVError (error, @"Cancelled; source retained.");
+    return FVError (error, NSLocalizedString(@"Cancelled; source retained.", nil));
   [job copyingEntry:src];
   struct stat before, after;
   if (fstatat (srcDir, s, &before, AT_SYMLINK_NOFOLLOW))
@@ -264,33 +264,33 @@ FVCopyAt (int srcDir, const char *s, NSString *src, int dstDir, const char *d, N
       if (size < 0 || (size_t)size >= capacity - 1)
         {
           free (buffer);
-          return FVError (error, @"Cannot read complete symbolic link");
+          return FVError (error, NSLocalizedString(@"Cannot read complete symbolic link", nil));
         }
       buffer[size] = 0;
       int result = symlinkat (buffer, dstDir, d);
       free (buffer);
       if (result)
         return FVError (error,
-                        [NSString stringWithFormat:@"Cannot copy link: %s", strerror (errno)]);
+                        [NSString stringWithFormat:NSLocalizedString(@"Cannot copy link: %s", nil), strerror (errno)]);
     }
   else if (S_ISREG (before.st_mode))
     {
       int input = openat (srcDir, s, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
       if (input < 0)
         return FVError (error,
-                        [NSString stringWithFormat:@"Cannot read %@: %s", src, strerror (errno)]);
+                        [NSString stringWithFormat:NSLocalizedString(@"Cannot read %@: %s", nil), src, strerror (errno)]);
       struct stat opened;
       if (fstat (input, &opened) || !FVSameStat (before, opened))
         {
           close (input);
-          return FVError (error, @"Source changed before opening");
+          return FVError (error, NSLocalizedString(@"Source changed before opening", nil));
         }
       int output = openat (dstDir, d, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
       if (output < 0)
         {
           close (input);
           return FVError (
-              error, [NSString stringWithFormat:@"Cannot create %@: %s", dst, strerror (errno)]);
+              error, [NSString stringWithFormat:NSLocalizedString(@"Cannot create %@: %s", nil), dst, strerror (errno)]);
         }
       char buffer[131072];
       ssize_t count;
@@ -346,7 +346,7 @@ FVCopyAt (int srcDir, const char *s, NSString *src, int dstDir, const char *d, N
       errno = saved;
       if (!ok)
         return FVError (error,
-                        [NSString stringWithFormat:@"Copy of %@ incomplete: %s. Source retained.",
+                        [NSString stringWithFormat:NSLocalizedString(@"Copy of %@ incomplete: %s. Source retained.", nil),
                                                    src, strerror (errno)]);
     }
   else if (S_ISDIR (before.st_mode))
@@ -355,34 +355,34 @@ FVCopyAt (int srcDir, const char *s, NSString *src, int dstDir, const char *d, N
           [NSString stringWithFormat:@"%llu:%llu", (unsigned long long)before.st_dev,
                                      (unsigned long long)before.st_ino];
       if ([ancestors containsObject:identity])
-        return FVError (error, @"Recursive directory cycle detected; source retained");
+        return FVError (error, NSLocalizedString(@"Recursive directory cycle detected; source retained", nil));
       [ancestors addObject:identity];
       int fd = openat (srcDir, s, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
       if (fd < 0)
-        return FVError (error, [NSString stringWithFormat:@"Cannot read directory %@: %s", src,
+        return FVError (error, [NSString stringWithFormat:NSLocalizedString(@"Cannot read directory %@: %s", nil), src,
                                                           strerror (errno)]);
       struct stat opened;
       if (fstat (fd, &opened) || !FVSameStat (before, opened))
         {
           close (fd);
-          return FVError (error, @"Directory changed before opening");
+          return FVError (error, NSLocalizedString(@"Directory changed before opening", nil));
         }
       DIR *dir = fdopendir (fd);
       if (!dir)
         {
           close (fd);
-          return FVError (error, @"Cannot enumerate directory");
+          return FVError (error, NSLocalizedString(@"Cannot enumerate directory", nil));
         }
       if (mkdirat (dstDir, d, 0700))
         {
           closedir (dir);
-          return FVError (error, @"Cannot create destination directory");
+          return FVError (error, NSLocalizedString(@"Cannot create destination directory", nil));
         }
       int out = openat (dstDir, d, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
       if (out < 0)
         {
           closedir (dir);
-          return FVError (error, @"Cannot open destination directory");
+          return FVError (error, NSLocalizedString(@"Cannot open destination directory", nil));
         }
       struct dirent *entry;
       BOOL ok = YES;
@@ -394,7 +394,7 @@ FVCopyAt (int srcDir, const char *s, NSString *src, int dstDir, const char *d, N
           NSString *name = FVEntryName (entry->d_name);
           if (!name)
             {
-              ok = FVError (error, @"Unrepresentable filename; source retained");
+              ok = FVError (error, NSLocalizedString(@"Unrepresentable filename; source retained", nil));
               break;
             }
           if (!FVCopyAt (fd, entry->d_name, [src stringByAppendingPathComponent:name], out,
@@ -407,21 +407,21 @@ FVCopyAt (int srcDir, const char *s, NSString *src, int dstDir, const char *d, N
           errno = 0;
         }
       if (ok && errno)
-        ok = FVError (error, @"Directory enumeration failed");
+        ok = FVError (error, NSLocalizedString(@"Directory enumeration failed", nil));
       if (ok && (fstat (fd, &after) || !FVSameStat (before, after)))
-        ok = FVError (error, @"Directory changed while copying; source retained");
+        ok = FVError (error, NSLocalizedString(@"Directory changed while copying; source retained", nil));
       closedir (dir);
       struct timespec times[2] = { before.st_atim, before.st_mtim };
       if (ok && (fchmod (out, before.st_mode & 0777) || futimens (out, times)))
-        ok = FVError (error, @"Cannot preserve directory metadata");
+        ok = FVError (error, NSLocalizedString(@"Cannot preserve directory metadata", nil));
       close (out);
       if (!ok)
         return NO;
     }
   else
-    return FVError (error, @"Sockets, devices and FIFOs are not copied");
+    return FVError (error, NSLocalizedString(@"Sockets, devices and FIFOs are not copied", nil));
   if (fstatat (srcDir, s, &after, AT_SYMLINK_NOFOLLOW) || !FVSameStat (before, after))
-    return FVError (error, @"Source changed during copy; source retained");
+    return FVError (error, NSLocalizedString(@"Source changed during copy; source retained", nil));
   if (S_ISDIR (before.st_mode))
     [ancestors
         removeObject:[NSString stringWithFormat:@"%llu:%llu", (unsigned long long)before.st_dev,
@@ -441,7 +441,7 @@ FVCopy (NSString *src, NSString *dst, FVOperations *job, NSMutableDictionary *ma
   if (dstDir < 0)
     {
       close (srcDir);
-      return FVError (error, @"Cannot open private staging directory");
+      return FVError (error, NSLocalizedString(@"Cannot open private staging directory", nil));
     }
   BOOL ok = FVCopyAt (srcDir, [[src lastPathComponent] fileSystemRepresentation], src, dstDir,
                       [[dst lastPathComponent] fileSystemRepresentation], dst, job, manifest,
@@ -673,10 +673,10 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
 - (BOOL)transfer:(NSString *)source to:(NSString *)dest move:(BOOL)move error:(NSError **)error
 {
   if ([self cancelled])
-    return FVError (error, @"Cancelled");
+    return FVError (error, NSLocalizedString(@"Cancelled", nil));
   if (!FVRepresentablePath (source) || !FVRepresentablePath (dest))
     return FVError (error,
-                    @"Paths must be absolute and representable without embedded NUL characters");
+                    NSLocalizedString(@"Paths must be absolute and representable without embedded NUL characters", nil));
   NSString *parent = [[dest stringByDeletingLastPathComponent] stringByResolvingSymlinksInPath];
   dest = [parent stringByAppendingPathComponent:[dest lastPathComponent]];
   NSString *realSource =
@@ -688,11 +688,11 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
   if ([source isEqual:dest]
       || (!lstat ([dest fileSystemRepresentation], &dst) && src.st_dev == dst.st_dev
           && src.st_ino == dst.st_ino))
-    return FVError (error, @"Source and destination are the same file");
+    return FVError (error, NSLocalizedString(@"Source and destination are the same file", nil));
   if (S_ISDIR (src.st_mode)
       && ([source isEqual:@"/"] || [parent isEqual:source] ||
           [parent hasPrefix:[source stringByAppendingString:@"/"]]))
-    return FVError (error, @"A folder cannot be placed inside itself");
+    return FVError (error, NSLocalizedString(@"A folder cannot be placed inside itself", nil));
   if (move)
     {
       if ([self renameSource:source to:dest] == 0)
@@ -706,9 +706,9 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
                 error,
                 [NSString
                     stringWithFormat:
-                        @"Source identity changed during move; inspect retained destination %@",
+                        NSLocalizedString(@"Source identity changed during move; inspect retained destination %@", nil),
                         dest]);
-          return FVError (error, @"Source changed during move; restored without overwriting");
+          return FVError (error, NSLocalizedString(@"Source changed during move; restored without overwriting", nil));
         }
       if (errno != EXDEV)
         return FVError (error, [NSString stringWithFormat:@"%s.", strerror (errno)]);
@@ -716,7 +716,7 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
     }
   NSString *stage = FVUnique (parent, @".fileviewer-copy");
   if (mkdir ([stage fileSystemRepresentation], 0700))
-    return FVError (error, [NSString stringWithFormat:@"Can’t write in “%@”: %s.",
+    return FVError (error, [NSString stringWithFormat:NSLocalizedString(@"Can’t write in “%@”: %s.", nil),
                                                       [parent lastPathComponent],
                                                       strerror (errno)]);
   NSString *payload = [stage stringByAppendingPathComponent:@"payload"];
@@ -724,7 +724,7 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
   BOOL ok = FVCopy (source, payload, self, manifest, [NSMutableSet set], @"", error);
   NSString *recovery = nil, *detached = nil;
   if (ok && [self cancelled])
-    ok = FVError (error, @"Cancelled before publication; source retained");
+    ok = FVError (error, NSLocalizedString(@"Cancelled before publication; source retained", nil));
   if (ok && move)
     {
       recovery
@@ -735,21 +735,21 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
           rmdir ([recovery fileSystemRepresentation]);
           recovery = nil;
           detached = nil;
-          ok = FVError (error, @"Cannot secure source for cross-filesystem move; source retained");
+          ok = FVError (error, NSLocalizedString(@"Cannot secure source for cross-filesystem move; source retained", nil));
         }
       else if (!FVVerifyTree (detached, manifest, self))
-        ok = FVError (error, @"Source changed or move cancelled after copy; source retained");
+        ok = FVError (error, NSLocalizedString(@"Source changed or move cancelled after copy; source retained", nil));
     }
   if (ok && FVRename (payload, dest))
-    ok = FVError (error, [NSString stringWithFormat:@"Cannot publish copy: %s", strerror (errno)]);
+    ok = FVError (error, [NSString stringWithFormat:NSLocalizedString(@"Cannot publish copy: %s", nil), strerror (errno)]);
   if (detached)
     {
       if (!ok)
         {
           if (FVRename (detached, source))
-            [notes addObject:[NSString stringWithFormat:@"The original of “%@” is kept at %@ "
+            [notes addObject:[NSString stringWithFormat:NSLocalizedString(@"The original of “%@” is kept at %@ "
                                                         @"because its old name is now taken. "
-                                                        @"Move it back yourself.",
+                                                        @"Move it back yourself.", nil),
                                                         [source lastPathComponent], detached]];
         }
       else if (!FVRemoveVerified (detached, manifest, @"", self))
@@ -757,17 +757,17 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
           ok = FVError (
               error,
               [NSString
-                  stringWithFormat:@"Copy completed at %@, but source removal stopped (changed "
+                  stringWithFormat:NSLocalizedString(@"Copy completed at %@, but source removal stopped (changed "
                                    @"file, cancellation, or permissions). Remaining source data is "
-                                   @"at %@. Inspect both locations before cleanup.",
+                                   @"at %@. Inspect both locations before cleanup.", nil),
                                    dest, detached]);
         }
       rmdir ([recovery fileSystemRepresentation]);
     }
   NSError *cleanup = nil;
   if (![[NSFileManager defaultManager] removeItemAtPath:stage error:&cleanup])
-    [notes addObject:[NSString stringWithFormat:@"A temporary folder was left at %@ (%@). You "
-                                                @"can remove it.",
+    [notes addObject:[NSString stringWithFormat:NSLocalizedString(@"A temporary folder was left at %@ (%@). You "
+                                                @"can remove it.", nil),
                                                 stage, [cleanup localizedDescription]]];
   return ok;
 }
@@ -795,11 +795,11 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
   const char *p = [[self homeTrash] fileSystemRepresentation];
   struct stat st;
   if (mkdir (p, 0700) && errno != EEXIST)
-    return FVError (error, [NSString stringWithFormat:@"The Trash can’t be made: %s.",
+    return FVError (error, [NSString stringWithFormat:NSLocalizedString(@"The Trash can’t be made: %s.", nil),
                                                       strerror (errno)]);
   if (lstat (p, &st) || !S_ISDIR (st.st_mode) || st.st_uid != getuid ()
       || ((st.st_mode & 0077) && chmod (p, 0700)))
-    return FVError (error, @"The Trash must be a folder of your own, and not a link.");
+    return FVError (error, NSLocalizedString(@"The Trash must be a folder of your own, and not a link.", nil));
   return YES;
 }
 
@@ -867,24 +867,24 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
 + (BOOL)trashPath:(NSString *)source error:(NSError **)error
 {
   if (!FVRepresentablePath (source))
-    return FVError (error, @"Trash requires an absolute representable path");
+    return FVError (error, NSLocalizedString(@"Trash requires an absolute representable path", nil));
   NSString *root = [self homeTrash];
   struct stat src, trashStat;
   if (lstat ([source fileSystemRepresentation], &src)
       || stat ([[root stringByDeletingLastPathComponent] fileSystemRepresentation], &trashStat))
-    return FVError (error, @"Source or Trash filesystem is unavailable");
+    return FVError (error, NSLocalizedString(@"Source or Trash filesystem is unavailable", nil));
   if (src.st_dev != trashStat.st_dev)
-    return FVError (error, @"Trash unavailable on this filesystem. No file was deleted; per-volume "
-                           @"Trash is not implemented.");
+    return FVError (error, NSLocalizedString(@"Trash unavailable on this filesystem. No file was deleted; per-volume "
+                           @"Trash is not implemented.", nil));
   NSString *resolved = [source stringByResolvingSymlinksInPath];
   if ([resolved isEqual:[root stringByResolvingSymlinksInPath]] ||
       [resolved hasPrefix:[[root stringByResolvingSymlinksInPath] stringByAppendingString:@"/"]] ||
       [root hasPrefix:[resolved stringByAppendingString:@"/"]])
-    return FVError (error, @"Cannot trash Trash or one of its ancestors/items");
+    return FVError (error, NSLocalizedString(@"Cannot trash Trash or one of its ancestors/items", nil));
   if (![self prepareTrash:error])
     return NO;
   if (![self moveIntoTrash:source named:[source lastPathComponent]])
-    return FVError (error, [NSString stringWithFormat:@"Trash failed: %s. Source retained.",
+    return FVError (error, [NSString stringWithFormat:NSLocalizedString(@"Trash failed: %s. Source retained.", nil),
                                                       strerror (errno)]);
   return YES;
 }
@@ -923,24 +923,24 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
   struct stat st;
   NSString *name = [path lastPathComponent];
   if (!FVRepresentablePath (path) || lstat ([path fileSystemRepresentation], &st))
-    return FVError (error, [NSString stringWithFormat:@"“%@” is no longer there.", name]);
+    return FVError (error, [NSString stringWithFormat:NSLocalizedString(@"“%@” is no longer there.", nil), name]);
   if ((st.st_uid != owner || st.st_gid != group)
       && lchown ([path fileSystemRepresentation], st.st_uid != owner ? owner : (uid_t)-1,
                  st.st_gid != group ? group : (gid_t)-1))
     return FVError (error, errno == EPERM
-        ? [NSString stringWithFormat:@"You can’t change the owner or group of “%@”.", name]
-        : [NSString stringWithFormat:@"The owner of “%@” couldn’t be changed: %s.", name,
+        ? [NSString stringWithFormat:NSLocalizedString(@"You can’t change the owner or group of “%@”.", nil), name]
+        : [NSString stringWithFormat:NSLocalizedString(@"The owner of “%@” couldn’t be changed: %s.", nil), name,
                                      strerror (errno)]);
   mode_t mode = (st.st_mode & 07000 & ~(st.st_uid != owner || st.st_gid != group ? 06000 : 0))
                 | (permissions & 0777);
   if ((st.st_mode & 07777) == mode)
     return YES;
   if (S_ISLNK (st.st_mode))
-    return FVError (error, @"A symbolic link’s permissions can’t be changed.");
+    return FVError (error, NSLocalizedString(@"A symbolic link’s permissions can’t be changed.", nil));
   if (fchmodat (AT_FDCWD, [path fileSystemRepresentation], mode, 0))
     return FVError (error, errno == EPERM
-        ? [NSString stringWithFormat:@"You can’t change the permissions of “%@”.", name]
-        : [NSString stringWithFormat:@"The permissions of “%@” couldn’t be changed: %s.", name,
+        ? [NSString stringWithFormat:NSLocalizedString(@"You can’t change the permissions of “%@”.", nil), name]
+        : [NSString stringWithFormat:NSLocalizedString(@"The permissions of “%@” couldn’t be changed: %s.", nil), name,
                                      strerror (errno)]);
   return YES;
 }
@@ -952,17 +952,17 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
   struct stat expected, actual;
   NSData *snapshot = [record objectForKey:@"snapshot"];
   if ([snapshot length] != sizeof (expected) || lstat ([current fileSystemRepresentation], &actual))
-    return FVError (error, @"Undo target is unavailable");
+    return FVError (error, NSLocalizedString(@"Undo target is unavailable", nil));
   [snapshot getBytes:&expected length:sizeof (expected)];
   if (!FVSameStat (expected, actual) || expected.st_mode != actual.st_mode)
-    return FVError (error, @"Undo refused: the item changed since the operation");
+    return FVError (error, NSLocalizedString(@"Undo refused: the item changed since the operation", nil));
   BOOL folder = [[record objectForKey:@"type"] isEqual:@"mkdir"];
   NSString *holding
       = folder ? FVUnique ([current stringByDeletingLastPathComponent], @".fileviewer-undo")
                : original;
   if (FVRename (current, holding))
     return FVError (error,
-                    [NSString stringWithFormat:@"Undo failed without overwriting anything: %s",
+                    [NSString stringWithFormat:NSLocalizedString(@"Undo failed without overwriting anything: %s", nil),
                                                strerror (errno)]);
   BOOL same = lstat ([holding fileSystemRepresentation], &actual) == 0;
   expected.st_ctim = actual.st_ctim; /* rename changes ctime */
@@ -972,8 +972,8 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
       if (FVRename (holding, current))
         return FVError (
             error,
-            [NSString stringWithFormat:@"Undo stopped; inspect retained item at %@", holding]);
-      return FVError (error, @"Undo refused: item changed or folder is no longer empty");
+            [NSString stringWithFormat:NSLocalizedString(@"Undo stopped; inspect retained item at %@", nil), holding]);
+      return FVError (error, NSLocalizedString(@"Undo refused: item changed or folder is no longer empty", nil));
     }
   return YES;
 }
@@ -1027,8 +1027,8 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
       BOOL ok = NO;
       if (!FVRepresentablePath (source))
         {
-          [failed addObject:FVFailure ([source description], @"The name can’t be used on this "
-                                                                 @"file system.")];
+          [failed addObject:FVFailure ([source description], NSLocalizedString(@"The name can’t be used on this "
+                                                                 @"file system.", nil))];
           continue;
         }
       NSString *undoDestination = nil;
@@ -1071,14 +1071,14 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
               if (lstat ([source fileSystemRepresentation], &a)
                   || lstat ([dest fileSystemRepresentation], &b))
                 {
-                  [failed addObject:FVFailure (source, @"The item or the one it would replace "
-                                                       @"changed before it could be handled.")];
+                  [failed addObject:FVFailure (source, NSLocalizedString(@"The item or the one it would replace "
+                                                       @"changed before it could be handled.", nil))];
                   continue;
                 }
               if ([source isEqual:dest] || (a.st_dev == b.st_dev && a.st_ino == b.st_ino))
                 {
-                  [failed addObject:FVFailure (source, @"Source and destination are the same "
-                                                       @"file.")];
+                  [failed addObject:FVFailure (source, NSLocalizedString(@"Source and destination are the same "
+                                                       @"file.", nil))];
                   continue;
                 }
               NSMutableDictionary *request = [NSMutableDictionary
@@ -1123,26 +1123,26 @@ FVRemoveVerified (NSString *path, NSDictionary *manifest, NSString *relative, FV
                      the restored one. */
                   if (![[self class] trashPath:dest error:&error])
                     {
-                      [failed addObject:FVFailure (source, @"The item there now couldn’t be "
+                      [failed addObject:FVFailure (source, NSLocalizedString(@"The item there now couldn’t be "
                                                            @"moved to the Trash, so nothing "
-                                                           @"was replaced.")];
+                                                           @"was replaced.", nil))];
                       continue;
                     }
                 }
               else if ([choice isEqual:@"replace"])
                 {
                   backup = FVUnique ([dest stringByDeletingLastPathComponent],
-                                     @"Workspace replaced item");
+                                     NSLocalizedString(@"Workspace replaced item", nil));
                   if (FVRename (dest, backup))
                     {
-                      [failed addObject:FVFailure (source, @"The existing item couldn’t be set "
-                                                           @"aside, so nothing was replaced.")];
+                      [failed addObject:FVFailure (source, NSLocalizedString(@"The existing item couldn’t be set "
+                                                           @"aside, so nothing was replaced.", nil))];
                       continue;
                     }
                   [notes addObject:[NSString
-                                       stringWithFormat:@"The replaced “%@” is kept as “%@” in "
+                                       stringWithFormat:NSLocalizedString(@"The replaced “%@” is kept as “%@” in "
                                                         @"%@. Folders aren’t merged; remove it "
-                                                        @"when you no longer need it.",
+                                                        @"when you no longer need it.", nil),
                                                         [dest lastPathComponent],
                                                         [backup lastPathComponent],
                                                         [backup stringByDeletingLastPathComponent]]];

@@ -696,10 +696,10 @@ static NSString *const FVGoRecentsKey = @"GoToFolderRecents";
                                                styleMask:NSTitledWindowMask
                                                  backing:NSBackingStoreBuffered
                                                    defer:NO];
-      [panel setTitle:@"Go to Folder"];
+      [panel setTitle:NSLocalizedString(@"Go to Folder", nil)];
       NSView *content = [panel contentView];
       NSTextField *label = FVLabel (FVRectFromTop (height, FVMargin, top, inner, FVFieldHeight),
-                                    @"Go to the folder:");
+                                    NSLocalizedString(@"Go to the folder:", nil));
       top += FVFieldHeight + FVLabelGap;
       [label setSelectable:NO];
       [label setTextColor:FVDialogTextColor (panel)];
@@ -722,12 +722,12 @@ static NSString *const FVGoRecentsKey = @"GoToFolderRecents";
       [problem setSelectable:NO];
       [content addSubview:problem];
       CGFloat right = width - FVMargin - FVButtonMinWidth;
-      NSButton *cancel = FVButton (content, @"Cancel", @selector (cancel:), self,
+      NSButton *cancel = FVButton (content, NSLocalizedString(@"Cancel", nil), @selector (cancel:), self,
                                    right - FVButtonGap - FVButtonMinWidth, FVButtonMinWidth);
       [cancel setFrameOrigin:NSMakePoint (right - FVButtonGap - FVButtonMinWidth,
                                           FVBottomMargin)];
       [cancel setKeyEquivalent:@"\e"];
-      NSButton *go = FVButton (content, @"Go", @selector (go:), self, right, FVButtonMinWidth);
+      NSButton *go = FVButton (content, NSLocalizedString(@"Go", nil), @selector (go:), self, right, FVButtonMinWidth);
       [go setFrameOrigin:NSMakePoint (right, FVBottomMargin)];
       [go setKeyEquivalent:@"\r"];
     }
@@ -794,11 +794,11 @@ static NSString *const FVGoRecentsKey = @"GoToFolderRecents";
       NSBeep ();
       if (![[NSFileManager defaultManager] fileExistsAtPath:folder isDirectory:&directory]
           || !directory)
-        [self showMessage:[NSString stringWithFormat:@"The folder “%@” can’t be found.",
+        [self showMessage:[NSString stringWithFormat:NSLocalizedString(@"The folder “%@” can’t be found.", nil),
                                                      [folder lastPathComponent]]
                     error:YES];
       else
-        [self showMessage:[NSString stringWithFormat:@"No folder in “%@” starts with “%@”.",
+        [self showMessage:[NSString stringWithFormat:NSLocalizedString(@"No folder in “%@” starts with “%@”.", nil),
                                                      [folder lastPathComponent], partial]
                     error:YES];
       return;
@@ -817,7 +817,7 @@ static NSString *const FVGoRecentsKey = @"GoToFolderRecents";
       NSString *list = [[matches subarrayWithRange:NSMakeRange (0, MIN ([matches count], 5))]
           componentsJoinedByString:@", "];
       [self showMessage:[matches count] > 5
-                            ? [NSString stringWithFormat:@"%@ and %lu more", list,
+                            ? [NSString stringWithFormat:NSLocalizedString(@"%@ and %lu more", nil), list,
                                                          (unsigned long)([matches count] - 5)]
                             : list
                   error:NO];
@@ -856,7 +856,7 @@ static NSString *const FVGoRecentsKey = @"GoToFolderRecents";
   if (![[NSFileManager defaultManager] fileExistsAtPath:target isDirectory:&directory])
     {
       NSBeep ();
-      [self showMessage:[NSString stringWithFormat:@"The folder “%@” can’t be found.",
+      [self showMessage:[NSString stringWithFormat:NSLocalizedString(@"The folder “%@” can’t be found.", nil),
                                                    [target lastPathComponent]]
                   error:YES];
       return;
@@ -864,7 +864,7 @@ static NSString *const FVGoRecentsKey = @"GoToFolderRecents";
   if (!directory)
     {
       NSBeep ();
-      [self showMessage:[NSString stringWithFormat:@"“%@” is a file, not a folder.",
+      [self showMessage:[NSString stringWithFormat:NSLocalizedString(@"“%@” is a file, not a folder.", nil),
                                                    [target lastPathComponent]]
                   error:YES];
       return;
@@ -927,9 +927,6 @@ FVRunAlert (NSString *title, NSString *heading, NSString *message, NSString *def
   return result;
 }
 
-static NSString *const FVInvalidNameMessage
-    = @"A name can’t be empty, contain “/”, or be “.” or “..”.";
-
 @interface FVSidebarView : NSOutlineView
 
 @end
@@ -959,8 +956,8 @@ static NSString *const FVInvalidNameMessage
      (nextbsd/nextbsd#725). */
   if ([[item objectForKey:@"group"] isEqual:@"mounted"] && [itemPath length])
     {
-      NSMenu *menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:@"Volume"]);
-      NSArray *titles = [NSArray arrayWithObjects:@"Open", @"Open in New Window", @"Eject", nil];
+      NSMenu *menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:NSLocalizedString(@"Volume", nil)]);
+      NSArray *titles = [NSArray arrayWithObjects:NSLocalizedString(@"Open", nil), NSLocalizedString(@"Open in New Window", nil), NSLocalizedString(@"Eject", nil), nil];
       NSArray *actions = [NSArray arrayWithObjects:@"sidebarOpen:", @"sidebarOpenNewWindow:",
                                                    @"sidebarEject:", nil];
       NSUInteger n = FVCanEjectPaths ([NSArray arrayWithObject:itemPath]) ? 3 : 2;
@@ -979,8 +976,8 @@ static NSString *const FVInvalidNameMessage
     }
   if (![[item objectForKey:@"group"] isEqual:@"favorite"])
     return nil;
-  NSMenu *menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:@"Favorites"]);
-  NSMenuItem *remove = AUTORELEASE ([[NSMenuItem alloc] initWithTitle:@"Remove from Favorites"
+  NSMenu *menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:NSLocalizedString(@"Favorites", nil)]);
+  NSMenuItem *remove = AUTORELEASE ([[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Remove from Favorites", nil)
                                                 action:@selector (removeFavorite:)
                                          keyEquivalent:@""]);
   [remove setTarget:[self target]];
@@ -1495,18 +1492,18 @@ FVClickStayedPut (NSEvent *down)
           initWithFrame:NSMakeRect (8, contentSize.height - 40, contentSize.width - 16, 32)];
       [bar setAutoresizingMask:NSViewWidthSizable | NSViewMinYMargin];
       [content addSubview:bar];
-      backButton = FVToolbarButton (bar, @"Back", @selector (back:), self, 0, 0);
-      forwardButton = FVToolbarButton (bar, @"Forward", @selector (forward:), self, 38, 1);
-      upButton = FVToolbarButton (bar, @"Up", @selector (parent:), self, 76, 2);
-      FVToolbarButton (bar, @"Home", @selector (home:), self, 114, 3);
-      FVToolbarButton (bar, @"Refresh", @selector (refresh:), self, 152, 4);
+      backButton = FVToolbarButton (bar, NSLocalizedString(@"Back", nil), @selector (back:), self, 0, 0);
+      forwardButton = FVToolbarButton (bar, NSLocalizedString(@"Forward", nil), @selector (forward:), self, 38, 1);
+      upButton = FVToolbarButton (bar, NSLocalizedString(@"Up", nil), @selector (parent:), self, 76, 2);
+      FVToolbarButton (bar, NSLocalizedString(@"Home", nil), @selector (home:), self, 114, 3);
+      FVToolbarButton (bar, NSLocalizedString(@"Refresh", nil), @selector (refresh:), self, 152, 4);
       modeButtons = [[NSArray alloc] initWithObjects:
-          FVToolbarButton (bar, @"List", @selector (listMode:), self, 204, 5),
-          FVToolbarButton (bar, @"Columns", @selector (columnMode:), self, 242, 6),
-          FVToolbarButton (bar, @"Icons", @selector (iconMode:), self, 280, 7), nil];
+          FVToolbarButton (bar, NSLocalizedString(@"List", nil), @selector (listMode:), self, 204, 5),
+          FVToolbarButton (bar, NSLocalizedString(@"Columns", nil), @selector (columnMode:), self, 242, 6),
+          FVToolbarButton (bar, NSLocalizedString(@"Icons", nil), @selector (iconMode:), self, 280, 7), nil];
       /* Snapshots of the home folder, and Rewind (FVRewind). */
-      snapshotsButton = FVToolbarButton (bar, @"Snapshots", @selector (snapshots:), self, 332, 8);
-      rewindButton = FVToolbarButton (bar, @"Rewind", @selector (rewind:), self, 370, 9);
+      snapshotsButton = FVToolbarButton (bar, NSLocalizedString(@"Snapshots", nil), @selector (snapshots:), self, 332, 8);
+      rewindButton = FVToolbarButton (bar, NSLocalizedString(@"Rewind", nil), @selector (rewind:), self, 370, 9);
       /* One search field: it filters this folder, or with Subfolders chosen
          searches beneath it by name. */
       filter = [[NSSearchField alloc]
@@ -1515,15 +1512,15 @@ FVClickStayedPut (NSEvent *down)
       [filter setTarget:self];
       [filter setAction:@selector (filterChanged:)];
       [filter setDelegate:self];
-      [[filter cell] setPlaceholderString:@"Search"];
-      [filter setToolTip:@"Type part of a name. Escape clears the search."];
+      [[filter cell] setPlaceholderString:NSLocalizedString(@"Search", nil)];
+      [filter setToolTip:NSLocalizedString(@"Type part of a name. Escape clears the search.", nil)];
       [bar addSubview:filter];
       searchScope = [[NSPopUpButton alloc]
           initWithFrame:NSMakeRect (contentSize.width - 16 - 128, 2, 120, 26)
                   pullsDown:NO];
-      [searchScope addItemWithTitle:@"This Folder"];
-      [searchScope addItemWithTitle:@"Subfolders"];
-      [searchScope setToolTip:@"Search only this folder, or this folder and all its subfolders"];
+      [searchScope addItemWithTitle:NSLocalizedString(@"This Folder", nil)];
+      [searchScope addItemWithTitle:NSLocalizedString(@"Subfolders", nil)];
+      [searchScope setToolTip:NSLocalizedString(@"Search only this folder, or this folder and all its subfolders", nil)];
       [searchScope setAutoresizingMask:NSViewMinXMargin];
       [searchScope setTarget:self];
       [searchScope setAction:@selector (filterChanged:)];
@@ -1565,7 +1562,7 @@ FVClickStayedPut (NSEvent *down)
       [table setDoubleAction:@selector (open:)];
       NSArray *keys = [NSArray
           arrayWithObjects:@"name", @"size", @"kind", @"date", nil];
-      NSArray *titles = [NSArray arrayWithObjects:@"Name", @"Size (bytes)", @"Kind", @"Modified", nil];
+      NSArray *titles = [NSArray arrayWithObjects:NSLocalizedString(@"Name", nil), NSLocalizedString(@"Size (bytes)", nil), NSLocalizedString(@"Kind", nil), NSLocalizedString(@"Modified", nil), nil];
       NSUInteger i;
       for (i = 0; i < [keys count]; i++)
         {
@@ -1594,7 +1591,7 @@ FVClickStayedPut (NSEvent *down)
         }
       /* Shown only with search results: the folder each one is in. */
       locationColumn = [[NSTableColumn alloc] initWithIdentifier:@"location"];
-      [[locationColumn headerCell] setStringValue:@"Location"];
+      [[locationColumn headerCell] setStringValue:NSLocalizedString(@"Location", nil)];
       [locationColumn setWidth:260];
       [locationColumn setEditable:NO];
       [[locationColumn dataCell] setEditable:NO];
@@ -1618,7 +1615,7 @@ FVClickStayedPut (NSEvent *down)
       [sidebar setRowHeight:MAX (22, [NSFont systemFontSize] + 7)];
       NSTableColumn *sideColumn = AUTORELEASE ([[NSTableColumn alloc] initWithIdentifier:@"place"]);
       [sideColumn setWidth:158];
-      [[sideColumn headerCell] setStringValue:@"Locations"];
+      [[sideColumn headerCell] setStringValue:NSLocalizedString(@"Locations", nil)];
       [sideColumn setDataCell:AUTORELEASE ([[FVNameCell alloc] initTextCell:@""])];
       [[sideColumn dataCell] setEditable:NO];
       [[sideColumn dataCell] setBordered:NO];
@@ -1637,7 +1634,7 @@ FVClickStayedPut (NSEvent *down)
       [sidebar setDraggingSourceOperationMask:NSDragOperationNone forLocal:NO];
       [sideScroll setDocumentView:sidebar];
       [content addSubview:sideScroll];
-      status = RETAIN (FVLabel (NSMakeRect (10, 5, contentSize.width - 260, 24), @"Loading…"));
+      status = RETAIN (FVLabel (NSMakeRect (10, 5, contentSize.width - 260, 24), NSLocalizedString(@"Loading…", nil)));
       [status setAutoresizingMask:NSViewWidthSizable];
       [[status cell] setLineBreakMode:NSLineBreakByTruncatingTail];
       [content addSubview:status];
@@ -1827,10 +1824,10 @@ FVClickStayedPut (NSEvent *down)
           [domainPaths objectAtIndex:i], @"path", @"domain", @"group", nil]];
   NSString *home = NSHomeDirectory ();
   NSString *userTitle = ([home isEqual:@"/Network"] || [home hasPrefix:@"/Network/"])
-      ? @"Network User" : @"Local User";
+      ? NSLocalizedString(@"Network User", nil) : NSLocalizedString(@"Local User", nil);
   NSMutableDictionary *volumesGroup = [NSMutableDictionary dictionaryWithObjectsAndKeys:
-      @"Volumes", @"title", mounted, @"children", nil];
-  if (FVRootHasFolder (@"Volumes"))
+      NSLocalizedString(@"Volumes", nil), @"title", mounted, @"children", nil];
+  if (FVRootHasFolder (NSLocalizedString(@"Volumes", nil)))
     [volumesGroup setObject:@"/Volumes" forKey:@"path"];
   /* Favorites keep their place while their folder is missing, greyed out, so
      one on a disk that isn't mounted comes back with the disk. */
@@ -1854,8 +1851,8 @@ FVClickStayedPut (NSEvent *down)
                                                  common, @"children", nil]];
   if ([favorites count])
     [sections addObject:[NSDictionary dictionaryWithObjectsAndKeys:
-        @"Favorites", @"title", favorites, @"children", @"favorites", @"group", nil]];
-  [sections addObject:[NSDictionary dictionaryWithObjectsAndKeys:@"Domains", @"title",
+        NSLocalizedString(@"Favorites", nil), @"title", favorites, @"children", @"favorites", @"group", nil]];
+  [sections addObject:[NSDictionary dictionaryWithObjectsAndKeys:NSLocalizedString(@"Domains", nil), @"title",
                                                                  domains, @"children", nil]];
   [sections addObject:volumesGroup];
   RELEASE (places);
@@ -1924,13 +1921,13 @@ FVClickStayedPut (NSEvent *down)
   [browserRows removeAllObjects];
   [[NSUserDefaults standardUserDefaults] setObject:path forKey:@"LastPath"];
   /* Every viewer is titled File Viewer, as on NeXTSTEP; the path bar shows where it is. */
-  [[self window] setTitle:@"File Viewer"];
+  [[self window] setTitle:NSLocalizedString(@"File Viewer", nil)];
   [breadcrumbs removeAllItems];
   [[[table tableColumnWithIdentifier:@"date"] headerCell]
-      setStringValue:recents ? @"Last Accessed" : @"Modified"];
+      setStringValue:recents ? NSLocalizedString(@"Last Accessed", nil) : NSLocalizedString(@"Modified", nil)];
   if (recents)
     {
-      [breadcrumbs addItemWithTitle:@"Recents"];
+      [breadcrumbs addItemWithTitle:NSLocalizedString(@"Recents", nil)];
       RELEASE (sortKey);
       sortKey = [@"date" copy];
       ascending = NO;
@@ -2142,8 +2139,8 @@ FVClickStayedPut (NSEvent *down)
   [table reloadData];
   loading = YES;
   [self updateActivity];
-  [status setStringValue:searching ? [@"Searching filenames beneath " stringByAppendingString:path]
-                                   : @"Loading…"];
+  [status setStringValue:searching ? [NSLocalizedString(@"Searching filenames beneath ", nil) stringByAppendingString:path]
+                                   : NSLocalizedString(@"Loading…", nil)];
   listing = [[FVListing alloc] initWithPath:path
                                       query:[filter stringValue]
                                      hidden:hidden
@@ -2193,8 +2190,8 @@ FVClickStayedPut (NSEvent *down)
     }
   [self
       showListStatus:[NSString
-                         stringWithFormat:@"%lu items%@%@", (unsigned long)[items count],
-                                          loading ? @" • loading" : @"",
+                         stringWithFormat:NSLocalizedString(@"%lu items%@%@", nil), (unsigned long)[items count],
+                                          loading ? NSLocalizedString(@" • loading", nil) : @"",
                                           [errors count]
                                               ? [@" • " stringByAppendingString:
                                                             [errors componentsJoinedByString:@"; "]]
@@ -2258,11 +2255,11 @@ FVClickStayedPut (NSEvent *down)
   if (!p)
     return [item objectForKey:@"title"];
   if ([p isEqual:FVRecentsLocation])
-    return @"Recents";
+    return NSLocalizedString(@"Recents", nil);
   if ([p isEqual:NSHomeDirectory ()])
     return NSUserName ();
   if ([p isEqual:[FVOperations homeTrash]])
-    return @"Trash";
+    return NSLocalizedString(@"Trash", nil);
   return [p lastPathComponent];
 }
 
@@ -2513,8 +2510,8 @@ FVClickStayedPut (NSEvent *down)
   BOOL directory = NO;
   if (![[NSFileManager defaultManager] fileExistsAtPath:value isDirectory:&directory])
     {
-      FVRunAlert (@"Open", @"Can’t Open",
-                  [NSString stringWithFormat:@"“%@” can’t be opened because it no longer exists.",
+      FVRunAlert (NSLocalizedString(@"Open", nil), NSLocalizedString(@"Can’t Open", nil),
+                  [NSString stringWithFormat:NSLocalizedString(@"“%@” can’t be opened because it no longer exists.", nil),
                                              [value lastPathComponent]],
                   @"OK", nil);
       return;
@@ -2560,7 +2557,7 @@ FVClickStayedPut (NSEvent *down)
   pendingLaunches++;
   [self updateActivity];
   [activityStatus displayIfNeeded];
-  [status setStringValue:[NSString stringWithFormat:@"Opening %@…",
+  [status setStringValue:[NSString stringWithFormat:NSLocalizedString(@"Opening %@…", nil),
       [(value ? value : application) lastPathComponent]]];
   [FVLauncher launchApplication:application file:value
                completionTarget:self selector:@selector (launchFinished:)];
@@ -2578,7 +2575,7 @@ FVClickStayedPut (NSEvent *down)
   if ([[result objectForKey:@"success"] boolValue])
     [self selectionChanged];
   else
-    [status setStringValue:[NSString stringWithFormat:@"Cannot open %@ with %@.",
+    [status setStringValue:[NSString stringWithFormat:NSLocalizedString(@"Cannot open %@ with %@.", nil),
         [result objectForKey:@"path"], [result objectForKey:@"application"]]];
 }
 
@@ -2591,10 +2588,10 @@ FVClickStayedPut (NSEvent *down)
       if ([[item objectForKey:@"missing"] boolValue])
         {
           [sidebar deselectAll:nil];
-          if (FVRunAlert (@"Favorites",
-                          [NSString stringWithFormat:@"“%@” can’t be found.", [p lastPathComponent]],
-                          @"The folder was moved or deleted, or is on a disk that isn’t connected.",
-                          @"OK", @"Remove from Favorites")
+          if (FVRunAlert (NSLocalizedString(@"Favorites", nil),
+                          [NSString stringWithFormat:NSLocalizedString(@"“%@” can’t be found.", nil), [p lastPathComponent]],
+                          NSLocalizedString(@"The folder was moved or deleted, or is on a disk that isn’t connected.", nil),
+                          @"OK", NSLocalizedString(@"Remove from Favorites", nil))
               == NSAlertAlternateReturn)
             {
               NSMutableArray *favorites = FVFavoritePaths ();
@@ -2869,11 +2866,11 @@ FVClickStayedPut (NSEvent *down)
 {
   if (operation || [errors count])
     return;
-  [self showListStatus:[NSString stringWithFormat:@"%lu items • %lu selected%@%@",
+  [self showListStatus:[NSString stringWithFormat:NSLocalizedString(@"%lu items • %lu selected%@%@", nil),
                                                     (unsigned long)[items count],
                                                     (unsigned long)[[self selectedPaths] count],
                                                     spaceDescription ? spaceDescription : @"",
-                                                    searching ? [@" • Search root: "
+                                                    searching ? [NSLocalizedString(@" • Search root: ", nil)
                                                                     stringByAppendingString:path]
                                                               : @""]];
 }
@@ -2898,15 +2895,15 @@ FVClickStayedPut (NSEvent *down)
   /* Show nothing while idle. */
   NSString *message = @"";
   if (waitingForInput)
-    message = @"Waiting for input…";
+    message = NSLocalizedString(@"Waiting for input…", nil);
   else if (pendingLaunches)
-    message = @"Launching application…";
+    message = NSLocalizedString(@"Launching application…", nil);
   else if (operation)
-    message = operationActivity ? operationActivity : @"Working…";
+    message = operationActivity ? operationActivity : NSLocalizedString(@"Working…", nil);
   else if (loading || pendingBrowserLoads)
-    message = searching ? @"Searching…" : @"Loading…";
+    message = searching ? NSLocalizedString(@"Searching…", nil) : NSLocalizedString(@"Loading…", nil);
   else if (pendingThumbnails)
-    message = @"Generating thumbnails…";
+    message = NSLocalizedString(@"Generating thumbnails…", nil);
   if (![[activityStatus stringValue] isEqual:message])
     {
       [activityStatus setStringValue:message];
@@ -3107,7 +3104,7 @@ FVThumbnailKey (NSString *file)
   struct stat st;
   while (lstat ([target fileSystemRepresentation], &st) == 0)
     target = [folder stringByAppendingPathComponent:
-                         [NSString stringWithFormat:@"New Folder %lu", (unsigned long)n++]];
+                         [NSString stringWithFormat:NSLocalizedString(@"New Folder %lu", nil), (unsigned long)n++]];
   RELEASE (revealPath);
   revealPath = [target copy];
   editRevealed = YES;
@@ -3212,14 +3209,14 @@ FVThumbnailKey (NSString *file)
   NSString *dest = [[source stringByDeletingLastPathComponent] stringByAppendingPathComponent:name];
   struct stat a, b;
   if (![FVOperations validName:name])
-    return FVInvalidNameMessage;
+    return NSLocalizedString (@"A name can’t be empty, contain “/”, or be “.” or “..”.", nil);
   if (lstat ([dest fileSystemRepresentation], &b) == 0
       && (lstat ([source fileSystemRepresentation], &a) || a.st_dev != b.st_dev
           || a.st_ino != b.st_ino))
-    return [NSString stringWithFormat:@"The name “%@” is already taken. Choose a different name.",
+    return [NSString stringWithFormat:NSLocalizedString(@"The name “%@” is already taken. Choose a different name.", nil),
                                       name];
   if (operation)
-    return @"Wait for the current operation to finish, then press Return again.";
+    return NSLocalizedString(@"Wait for the current operation to finish, then press Return again.", nil);
   return nil;
 }
 
@@ -3402,27 +3399,27 @@ FVThumbnailKey (NSString *file)
 {
   if (![[self selectedPaths] count])
     return nil;
-  NSMenu *menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:@"File"]);
+  NSMenu *menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:NSLocalizedString(@"File", nil)]);
   /* No separators: GNUstep draws them as empty items, and Workspace's other
      menus have none. */
-  NSMutableArray *titles = [NSMutableArray arrayWithObjects:@"Open", @"Open With…",
-      @"Show Package Contents", @"Get Info", @"Rename", @"Make Alias", @"Add to Dock",
-      @"Add to Favorites", @"Copy", @"Duplicate", @"Move to Trash", nil];
+  NSMutableArray *titles = [NSMutableArray arrayWithObjects:NSLocalizedString(@"Open", nil), NSLocalizedString(@"Open With…", nil),
+      NSLocalizedString(@"Show Package Contents", nil), NSLocalizedString(@"Get Info", nil), NSLocalizedString(@"Rename", nil), NSLocalizedString(@"Make Alias", nil), NSLocalizedString(@"Add to Dock", nil),
+      NSLocalizedString(@"Add to Favorites", nil), NSLocalizedString(@"Copy", nil), NSLocalizedString(@"Duplicate", nil), NSLocalizedString(@"Move to Trash", nil), nil];
   NSMutableArray *actions = [NSMutableArray arrayWithObjects:@"open:", @"openWith:",
       @"packageContents:", @"info:", @"rename:", @"makeAlias:", @"addToDock:",
       @"addFavorite:", @"copy:", @"duplicate:", @"trash:", nil];
   /* What is in the Trash can only be looked at or deleted for good. */
   if ([FVOperations isInTrash:[[self selectedPaths] objectAtIndex:0]])
     {
-      [titles setArray:[NSArray arrayWithObjects:@"Open", @"Get Info", @"Delete Permanently…",
-                                                 @"Empty Trash…", nil]];
+      [titles setArray:[NSArray arrayWithObjects:NSLocalizedString(@"Open", nil), NSLocalizedString(@"Get Info", nil), NSLocalizedString(@"Delete Permanently…", nil),
+                                                 NSLocalizedString(@"Empty Trash…", nil), nil]];
       [actions setArray:[NSArray arrayWithObjects:@"open:", @"info:", @"deletePermanently:",
                                                   @"emptyTrash:", nil]];
     }
   /* Disks get Eject in place of the items that don't apply to them. */
   if (FVCanEjectPaths ([self selectedPaths]))
     {
-      [titles setArray:[NSArray arrayWithObjects:@"Open", @"Get Info", @"Eject", nil]];
+      [titles setArray:[NSArray arrayWithObjects:NSLocalizedString(@"Open", nil), NSLocalizedString(@"Get Info", nil), NSLocalizedString(@"Eject", nil), nil]];
       [actions setArray:[NSArray arrayWithObjects:@"open:", @"info:", @"eject:", nil]];
     }
   NSUInteger i;
@@ -3442,16 +3439,16 @@ FVThumbnailKey (NSString *file)
 {
   if ([path isEqual:FVRecentsLocation])
     return nil;
-  NSMenu *menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:@"Folder"]);
+  NSMenu *menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:NSLocalizedString(@"Folder", nil)]);
   if ([path isEqual:[FVOperations homeTrash]])
     {
-      [[menu addItemWithTitle:@"Empty Trash…" action:@selector (emptyTrash:) keyEquivalent:@""]
+      [[menu addItemWithTitle:NSLocalizedString(@"Empty Trash…", nil) action:@selector (emptyTrash:) keyEquivalent:@""]
           setTarget:self];
       return menu;
     }
-  [[menu addItemWithTitle:@"New Folder" action:@selector (newFolder:) keyEquivalent:@""]
+  [[menu addItemWithTitle:NSLocalizedString(@"New Folder", nil) action:@selector (newFolder:) keyEquivalent:@""]
       setTarget:self];
-  [[menu addItemWithTitle:@"Paste Item" action:@selector (paste:) keyEquivalent:@""]
+  [[menu addItemWithTitle:NSLocalizedString(@"Paste Item", nil) action:@selector (paste:) keyEquivalent:@""]
       setTarget:self];
   return menu;
 }
@@ -3471,7 +3468,7 @@ FVThumbnailKey (NSString *file)
     {
       NSString *source = [selected objectAtIndex:i];
       NSString *folder = [source stringByDeletingLastPathComponent];
-      NSString *name = [[source lastPathComponent] stringByAppendingString:@" alias"];
+      NSString *name = [[source lastPathComponent] stringByAppendingString:NSLocalizedString(@" alias", nil)];
       NSString *target = [folder stringByAppendingPathComponent:name];
       NSUInteger n = 2;
       struct stat st;
@@ -3480,8 +3477,8 @@ FVThumbnailKey (NSString *file)
                              [NSString stringWithFormat:@"%@ %lu", name, (unsigned long)n++]];
       if (symlink ([source fileSystemRepresentation], [target fileSystemRepresentation]) != 0)
         {
-          FVRunAlert (@"Workspace", @"Can’t Make Alias",
-                      [NSString stringWithFormat:@"An alias of “%@” can’t be made here: %s.",
+          FVRunAlert (NSLocalizedString(@"Workspace", nil), NSLocalizedString(@"Can’t Make Alias", nil),
+                      [NSString stringWithFormat:NSLocalizedString(@"An alias of “%@” can’t be made here: %s.", nil),
                                                  [source lastPathComponent], strerror (errno)],
                       @"OK", nil);
           break;
@@ -3549,7 +3546,7 @@ FVThumbnailKey (NSString *file)
              owner:nil];
   [pb setPropertyList:[self selectedPaths] forType:NSFilenamesPboardType];
   [pb setString:@"move" forType:@"org.nextbsd.Workspace.cut"];
-  [status setStringValue:@"Cut: files remain in place until a successful Paste move"];
+  [status setStringValue:NSLocalizedString(@"Cut: files remain in place until a successful Paste move", nil)];
 }
 
 - (void)paste:(id)sender
@@ -3592,12 +3589,12 @@ FVThumbnailKey (NSString *file)
     return;
   [self endEditingName:YES];
   NSOpenPanel *chooser = [NSOpenPanel openPanel];
-  [chooser setTitle:@"Move To"];
+  [chooser setTitle:NSLocalizedString(@"Move To", nil)];
   /* GNUstep's prompt labels the path field; name the OK button "Move". */
-  [chooser setNameFieldLabel:@"Folder:"];
+  [chooser setNameFieldLabel:NSLocalizedString(@"Folder:", nil)];
   @try
     {
-      [[chooser valueForKey:@"_okButton"] setTitle:@"Move"];
+      [[chooser valueForKey:@"_okButton"] setTitle:NSLocalizedString(@"Move", nil)];
     }
   @catch (NSException *exception)
     {
@@ -3637,24 +3634,24 @@ FVThumbnailKey (NSString *file)
   NSUInteger count = [selected count];
   if (!count)
     return;
-  NSString *heading, *message = @"This can’t be undone.";
+  NSString *heading, *message = NSLocalizedString(@"This can’t be undone.", nil);
   if (count == 1)
-    heading = [NSString stringWithFormat:@"Delete “%@” permanently?",
+    heading = [NSString stringWithFormat:NSLocalizedString(@"Delete “%@” permanently?", nil),
                                          [[selected objectAtIndex:0] lastPathComponent]];
   else
     {
-      heading = [NSString stringWithFormat:@"Delete %lu items permanently?", (unsigned long)count];
+      heading = [NSString stringWithFormat:NSLocalizedString(@"Delete %lu items permanently?", nil), (unsigned long)count];
       NSMutableArray *names = [NSMutableArray array];
       NSUInteger i, shown = count > 8 ? 7 : count;
       for (i = 0; i < shown; i++)
         [names addObject:[[selected objectAtIndex:i] lastPathComponent]];
       if (shown < count)
-        [names addObject:[NSString stringWithFormat:@"and %lu more", (unsigned long)(count - shown)]];
+        [names addObject:[NSString stringWithFormat:NSLocalizedString(@"and %lu more", nil), (unsigned long)(count - shown)]];
       message = [NSString stringWithFormat:@"%@\n\n%@", message,
                                            [names componentsJoinedByString:@"\n"]];
     }
   /* Cancel stays the default button. */
-  if (FVRunAlert (@"Delete Permanently", heading, message, @"Cancel", @"Delete")
+  if (FVRunAlert (NSLocalizedString(@"Delete Permanently", nil), heading, message, NSLocalizedString(@"Cancel", nil), NSLocalizedString(@"Delete", nil))
       == NSAlertAlternateReturn)
     [self runOperation:@"delete" paths:selected destination:nil];
 }
@@ -3679,12 +3676,12 @@ FVTrashItems (void)
   if (!count)
     return;
   NSString *heading = count == 1
-      ? [NSString stringWithFormat:@"Delete “%@” in the Trash permanently?",
+      ? [NSString stringWithFormat:NSLocalizedString(@"Delete “%@” in the Trash permanently?", nil),
                                    [[items objectAtIndex:0] lastPathComponent]]
-      : [NSString stringWithFormat:@"Delete the %lu items in the Trash permanently?",
+      : [NSString stringWithFormat:NSLocalizedString(@"Delete the %lu items in the Trash permanently?", nil),
                                    (unsigned long)count];
   /* Cancel stays the default button. */
-  if (FVRunAlert (@"Empty Trash", heading, @"This can’t be undone.", @"Cancel", @"Empty Trash")
+  if (FVRunAlert (NSLocalizedString(@"Empty Trash", nil), heading, NSLocalizedString(@"This can’t be undone.", nil), NSLocalizedString(@"Cancel", nil), NSLocalizedString(@"Empty Trash", nil))
       == NSAlertAlternateReturn)
     [self runOperation:@"delete" paths:items destination:nil];
 }
@@ -3704,7 +3701,7 @@ FVTrashItems (void)
       id source = [sources objectAtIndex:sourceIndex];
       if (![source isKindOfClass:[NSString class]] || ![source isAbsolutePath])
         {
-          FVRunAlert (@"Workspace", @"Can’t Paste", @"The copied items can’t be pasted here.",
+          FVRunAlert (NSLocalizedString(@"Workspace", nil), NSLocalizedString(@"Can’t Paste", nil), NSLocalizedString(@"The copied items can’t be pasted here.", nil),
                       @"OK", nil);
           return;
         }
@@ -3714,11 +3711,11 @@ FVTrashItems (void)
                                      destination:destination ? destination : path
                                           target:self];
   NSDictionary *activities = [NSDictionary dictionaryWithObjectsAndKeys:
-      @"Copying…", @"copy", @"Moving…", @"move", @"Deleting…", @"delete",
-      @"Restoring…", @"restore",
-      @"Duplicating…", @"duplicate",
-      @"Moving to Trash…", @"trash", @"Renaming…", @"rename",
-      @"Creating folder…", @"mkdir", nil];
+      NSLocalizedString(@"Copying…", nil), @"copy", NSLocalizedString(@"Moving…", nil), @"move", NSLocalizedString(@"Deleting…", nil), @"delete",
+      NSLocalizedString(@"Restoring…", nil), @"restore",
+      NSLocalizedString(@"Duplicating…", nil), @"duplicate",
+      NSLocalizedString(@"Moving to Trash…", nil), @"trash", NSLocalizedString(@"Renaming…", nil), @"rename",
+      NSLocalizedString(@"Creating folder…", nil), @"mkdir", nil];
   RELEASE (operationActivity);
   operationActivity = [[activities objectForKey:kind] copy];
   [self updateActivity];
@@ -3738,17 +3735,17 @@ FVTrashItems (void)
       || [progress objectForKey:@"operation"] != operation)
     return;
   [[FVProgressPanel sharedPanel] updateOperation:operation progress:progress];
-  if (closed || [operationActivity isEqual:@"Stopping…"])
+  if (closed || [operationActivity isEqual:NSLocalizedString (@"Stopping…", nil)])
     return;
   NSUInteger count = [[progress objectForKey:@"count"] unsignedIntegerValue];
   NSString *name = [progress objectForKey:@"name"];
   NSString *activity = [operationActivity hasSuffix:@"…"]
       ? [operationActivity substringToIndex:[operationActivity length] - 1] : operationActivity;
   if ([[progress objectForKey:@"preparing"] boolValue])
-    [status setStringValue:[NSString stringWithFormat:@"Counting “%@”…", name]];
+    [status setStringValue:[NSString stringWithFormat:NSLocalizedString(@"Counting “%@”…", nil), name]];
   else if ([name length])
     [status setStringValue:count > 1
-        ? [NSString stringWithFormat:@"%@ “%@” (%lu of %lu)…", activity, name,
+        ? [NSString stringWithFormat:NSLocalizedString(@"%@ “%@” (%lu of %lu)…", nil), activity, name,
               (unsigned long)[[progress objectForKey:@"index"] unsignedIntegerValue] + 1,
               (unsigned long)count]
         : [NSString stringWithFormat:@"%@ “%@”…", activity, name]];
@@ -3762,9 +3759,9 @@ FVTrashItems (void)
   [operation cancel];
   [[FVProgressPanel sharedPanel] operationStopping:operation];
   RELEASE (operationActivity);
-  operationActivity = [@"Stopping…" copy];
+  operationActivity = [NSLocalizedString(@"Stopping…", nil) copy];
   [self updateActivity];
-  [status setStringValue:@"Stopping; items already finished stay where they are."];
+  [status setStringValue:NSLocalizedString(@"Stopping; items already finished stay where they are.", nil)];
 }
 
 - (void)operationFinished:(NSDictionary *)result
@@ -3817,29 +3814,29 @@ FVTrashItems (void)
   if (![failed count] && ![notes count])
     return;
   NSDictionary *verbs = [NSDictionary dictionaryWithObjectsAndKeys:
-      @"copied", @"copy", @"moved", @"move", @"duplicated", @"duplicate",
-      @"restored", @"restore",
-      @"moved to the Trash", @"trash", @"deleted", @"delete", @"renamed", @"rename",
-      @"created", @"mkdir", @"put back", @"undo", nil];
+      NSLocalizedString(@"copied", nil), @"copy", NSLocalizedString(@"moved", nil), @"move", NSLocalizedString(@"duplicated", nil), @"duplicate",
+      NSLocalizedString(@"restored", nil), @"restore",
+      NSLocalizedString(@"moved to the Trash", nil), @"trash", NSLocalizedString(@"deleted", nil), @"delete", NSLocalizedString(@"renamed", nil), @"rename",
+      NSLocalizedString(@"created", nil), @"mkdir", NSLocalizedString(@"put back", nil), @"undo", nil];
   NSDictionary *titles = [NSDictionary dictionaryWithObjectsAndKeys:
-      @"Copy", @"copy", @"Move", @"move", @"Duplicate", @"duplicate", @"Restore", @"restore",
-      @"Move to Trash", @"trash", @"Delete Permanently", @"delete", @"Rename", @"rename",
-      @"New Folder", @"mkdir", @"Undo", @"undo", nil];
-  NSString *verb = [verbs objectForKey:kind] ? [verbs objectForKey:kind] : @"handled";
-  NSString *title = [titles objectForKey:kind] ? [titles objectForKey:kind] : @"Workspace";
+      NSLocalizedString(@"Copy", nil), @"copy", NSLocalizedString(@"Move", nil), @"move", NSLocalizedString(@"Duplicate", nil), @"duplicate", NSLocalizedString(@"Restore", nil), @"restore",
+      NSLocalizedString(@"Move to Trash", nil), @"trash", NSLocalizedString(@"Delete Permanently", nil), @"delete", NSLocalizedString(@"Rename", nil), @"rename",
+      NSLocalizedString(@"New Folder", nil), @"mkdir", NSLocalizedString(@"Undo", nil), @"undo", nil];
+  NSString *verb = [verbs objectForKey:kind] ? [verbs objectForKey:kind] : NSLocalizedString(@"handled", nil);
+  NSString *title = [titles objectForKey:kind] ? [titles objectForKey:kind] : NSLocalizedString(@"Workspace", nil);
   NSString *heading;
   NSMutableArray *lines = [NSMutableArray array];
   if ([failed count] == 1)
     {
       NSDictionary *failure = [failed objectAtIndex:0];
-      heading = [NSString stringWithFormat:@"“%@” couldn’t be %@.",
+      heading = [NSString stringWithFormat:NSLocalizedString(@"“%@” couldn’t be %@.", nil),
                                            [[failure objectForKey:@"path"] lastPathComponent],
                                            verb];
       [lines addObject:[failure objectForKey:@"reason"]];
     }
   else if ([failed count])
     {
-      heading = [NSString stringWithFormat:@"%lu items couldn’t be %@.",
+      heading = [NSString stringWithFormat:NSLocalizedString(@"%lu items couldn’t be %@.", nil),
                                            (unsigned long)[failed count], verb];
       NSUInteger i, shown = [failed count] > 8 ? 7 : [failed count];
       for (i = 0; i < shown; i++)
@@ -3851,11 +3848,11 @@ FVTrashItems (void)
                                                       [failure objectForKey:@"reason"]]];
         }
       if (shown < [failed count])
-        [lines addObject:[NSString stringWithFormat:@"and %lu more",
+        [lines addObject:[NSString stringWithFormat:NSLocalizedString(@"and %lu more", nil),
                                                     (unsigned long)([failed count] - shown)]];
     }
   else
-    heading = @"Finished, with something to check.";
+    heading = NSLocalizedString(@"Finished, with something to check.", nil);
   NSString *message = [lines componentsJoinedByString:@"\n"];
   if ([notes count])
     message = [[NSArray arrayWithObjects:message, [notes componentsJoinedByString:@"\n\n"], nil]
@@ -3897,7 +3894,7 @@ FVTrashItems (void)
                                      destination:nil
                                           target:self];
   RELEASE (operationActivity);
-  operationActivity = [@"Undoing…" copy];
+  operationActivity = [NSLocalizedString(@"Undoing…", nil) copy];
   [self updateActivity];
   [operation start];
 }
@@ -3916,7 +3913,7 @@ FVTrashItems (void)
       return;
     }
   [self updateActivity];
-  [status setStringValue:@"Stopped loading."];
+  [status setStringValue:NSLocalizedString(@"Stopped loading.", nil)];
 }
 
 - (void)selectAll:(id)sender
@@ -4352,7 +4349,7 @@ FVTrashItems (void)
   struct statvfs space;
   if (!statvfs ([folder fileSystemRepresentation], &space))
     [stamp
-        setObject:[NSString stringWithFormat:@" • %.1f GiB available",
+        setObject:[NSString stringWithFormat:NSLocalizedString(@" • %.1f GiB available", nil),
                                              (double)space.f_bavail * space.f_frsize / 1073741824.0]
            forKey:@"space"];
   [self performSelectorOnMainThread:@selector (directoryStamp:) withObject:stamp waitUntilDone:NO];

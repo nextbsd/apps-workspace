@@ -137,14 +137,14 @@ FVCanEjectPaths (NSArray *paths)
   NSString *reason = [report count] > 2 ? [report objectAtIndex:2] : nil;
   NSString *message;
   if (status == FVDAReturnBusy)
-    message = [NSString stringWithFormat:@"The disk “%@” wasn’t ejected because one or more "
-                                         @"programs may be using it.", name];
+    message = [NSString stringWithFormat:NSLocalizedString(@"The disk “%@” wasn’t ejected because one or more "
+                                         @"programs may be using it.", nil), name];
   else if (status == FVDAReturnNotPermitted)
-    message = [NSString stringWithFormat:@"You don’t have permission to eject “%@”.", name];
+    message = [NSString stringWithFormat:NSLocalizedString(@"You don’t have permission to eject “%@”.", nil), name];
   else
-    message = [NSString stringWithFormat:@"The disk “%@” wasn’t ejected%@", name,
+    message = [NSString stringWithFormat:NSLocalizedString(@"The disk “%@” wasn’t ejected%@", nil), name,
                    [reason length] ? [NSString stringWithFormat:@": %@.", reason] : @"."];
-  FVRunAlert (@"Workspace", @"Disk Not Ejected", message, @"OK", nil);
+  FVRunAlert (NSLocalizedString(@"Workspace", nil), NSLocalizedString(@"Disk Not Ejected", nil), message, @"OK", nil);
 }
 
 + (void)failedVolume:(NSString *)name status:(NSNumber *)status reason:(NSString *)reason
@@ -222,7 +222,7 @@ FVEjectVolume (NSString *path)
     {
       [FVEjectReport failedVolume:name
                            status:[NSNumber numberWithInt:0]
-                           reason:@"the disk service isn’t available"];
+                           reason:NSLocalizedString(@"the disk service isn’t available", nil)];
       return;
     }
   const char *fs = [path fileSystemRepresentation];
@@ -237,7 +237,7 @@ FVEjectVolume (NSString *path)
     {
       [FVEjectReport failedVolume:name
                            status:[NSNumber numberWithInt:0]
-                           reason:@"it isn’t a disk the system manages"];
+                           reason:NSLocalizedString(@"it isn’t a disk the system manages", nil)];
       return;
     }
   struct FVEjectJob *job = calloc (1, sizeof *job);

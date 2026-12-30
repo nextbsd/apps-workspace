@@ -1058,17 +1058,17 @@ FVCompareDesktopItems (id a, id b, void *context)
       [selected removeAllObjects];
       [self selectionChanged];
       menuPoint = p;
-      menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:@"Desktop"]);
-      [self addItem:@"New Folder" action:@selector (newFolder:) to:menu];
-      [self addItem:@"Paste Item" action:@selector (paste:) to:menu];
-      [self addItem:@"Clean Up" action:@selector (cleanUp:) to:menu];
-      NSMenu *sort = AUTORELEASE ([[NSMenu alloc] initWithTitle:@"Sort By"]);
-      [[self addItem:@"Name" action:@selector (sortBy:) to:sort] setRepresentedObject:@"name"];
-      [[self addItem:@"Kind" action:@selector (sortBy:) to:sort] setRepresentedObject:@"kind"];
-      [[self addItem:@"Date Modified" action:@selector (sortBy:) to:sort]
+      menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:NSLocalizedString(@"Desktop", nil)]);
+      [self addItem:NSLocalizedString(@"New Folder", nil) action:@selector (newFolder:) to:menu];
+      [self addItem:NSLocalizedString(@"Paste Item", nil) action:@selector (paste:) to:menu];
+      [self addItem:NSLocalizedString(@"Clean Up", nil) action:@selector (cleanUp:) to:menu];
+      NSMenu *sort = AUTORELEASE ([[NSMenu alloc] initWithTitle:NSLocalizedString(@"Sort By", nil)]);
+      [[self addItem:NSLocalizedString(@"Name", nil) action:@selector (sortBy:) to:sort] setRepresentedObject:@"name"];
+      [[self addItem:NSLocalizedString(@"Kind", nil) action:@selector (sortBy:) to:sort] setRepresentedObject:@"kind"];
+      [[self addItem:NSLocalizedString(@"Date Modified", nil) action:@selector (sortBy:) to:sort]
           setRepresentedObject:@"date"];
-      [[menu addItemWithTitle:@"Sort By" action:NULL keyEquivalent:@""] setSubmenu:sort];
-      [self addItem:@"Change Background…" action:@selector (changeBackground:) to:menu];
+      [[menu addItemWithTitle:NSLocalizedString(@"Sort By", nil) action:NULL keyEquivalent:@""] setSubmenu:sort];
+      [self addItem:NSLocalizedString(@"Change Background…", nil) action:@selector (changeBackground:) to:menu];
       return menu;
     }
   if (![selected containsObject:entry->path])
@@ -1077,18 +1077,18 @@ FVCompareDesktopItems (id a, id b, void *context)
       [selected addObject:entry->path];
       [self selectionChanged];
     }
-  menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:@"File"]);
+  menu = AUTORELEASE ([[NSMenu alloc] initWithTitle:NSLocalizedString(@"File", nil)]);
   if ([self selectionHasDisk])
     {
-      [self addItem:@"Open" action:@selector (open:) to:menu];
-      [self addItem:@"Get Info" action:@selector (info:) to:menu];
+      [self addItem:NSLocalizedString(@"Open", nil) action:@selector (open:) to:menu];
+      [self addItem:NSLocalizedString(@"Get Info", nil) action:@selector (info:) to:menu];
       if (![self selectionHasStartupDisk])
-        [self addItem:@"Eject" action:@selector (eject:) to:menu];
+        [self addItem:NSLocalizedString(@"Eject", nil) action:@selector (eject:) to:menu];
       return menu;
     }
-  NSArray *titles = [NSArray arrayWithObjects:@"Open", @"Open With…", @"Get Info", @"Rename",
-      @"Make Alias", @"Show in File Viewer", @"Add to Dock", @"Add to Favorites", @"Copy",
-      @"Duplicate", @"Move to Trash", nil];
+  NSArray *titles = [NSArray arrayWithObjects:NSLocalizedString(@"Open", nil), NSLocalizedString(@"Open With…", nil), NSLocalizedString(@"Get Info", nil), NSLocalizedString(@"Rename", nil),
+      NSLocalizedString(@"Make Alias", nil), NSLocalizedString(@"Show in File Viewer", nil), NSLocalizedString(@"Add to Dock", nil), NSLocalizedString(@"Add to Favorites", nil), NSLocalizedString(@"Copy", nil),
+      NSLocalizedString(@"Duplicate", nil), NSLocalizedString(@"Move to Trash", nil), nil];
   SEL actions[] = { @selector (open:), @selector (openWith:), @selector (info:),
                     @selector (rename:), @selector (makeAlias:), @selector (showInFileViewer:),
                     @selector (addToDock:), @selector (addFavorite:), @selector (copy:),
@@ -1218,7 +1218,7 @@ FVCompareDesktopItems (id a, id b, void *context)
   [self endEditing:YES];
   /* From the desktop's menu, where it was opened. */
   NSArray *paths = [[NSPasteboard generalPasteboard] propertyListForType:NSFilenamesPboardType];
-  if ([sender isKindOfClass:[NSMenuItem class]] && [[[sender menu] title] isEqual:@"Desktop"]
+  if ([sender isKindOfClass:[NSMenuItem class]] && [[[sender menu] title] isEqual:NSLocalizedString (@"Desktop", nil)]
       && [paths isKindOfClass:[NSArray class]])
     {
       NSMutableArray *names = [NSMutableArray array];
@@ -1258,12 +1258,12 @@ FVCompareDesktopItems (id a, id b, void *context)
   struct stat st;
   while (lstat ([target fileSystemRepresentation], &st) == 0)
     target = [desktopPath stringByAppendingPathComponent:
-                              [NSString stringWithFormat:@"New Folder %lu", (unsigned long)n++]];
+                              [NSString stringWithFormat:NSLocalizedString(@"New Folder %lu", nil), (unsigned long)n++]];
   ASSIGN (pendingEdit, target);
   /* From the desktop's menu, where it was opened; from the File menu,
      the next free place. */
   if ([sender isKindOfClass:[NSMenuItem class]] && [[sender menu] supermenu] == nil
-      && [[[sender menu] title] isEqual:@"Desktop"])
+      && [[[sender menu] title] isEqual:NSLocalizedString (@"Desktop", nil)])
     {
       ASSIGN (pendingDropNames, [NSArray arrayWithObject:[target lastPathComponent]]);
       pendingDrop = menuPoint;
@@ -1382,7 +1382,7 @@ FVCompareDesktopItems (id a, id b, void *context)
   NSString *problem = [[self agent] renamePath:source toName:name];
   if (problem)
     {
-      FVRunAlert (@"Workspace", @"Can’t Rename", problem, @"OK", nil);
+      FVRunAlert (NSLocalizedString(@"Workspace", nil), NSLocalizedString(@"Can’t Rename", nil), problem, @"OK", nil);
       return;
     }
   /* A moved icon keeps its place under the new name. */

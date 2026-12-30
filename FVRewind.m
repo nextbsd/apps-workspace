@@ -36,8 +36,8 @@ FVFreqValues (void)
 static NSArray *
 FVFreqTitles (void)
 {
-  return [NSArray arrayWithObjects:@"Every 15 minutes", @"Every hour", @"Every day",
-                                   @"Every week", nil];
+  return [NSArray arrayWithObjects:NSLocalizedString(@"Every 15 minutes", nil), NSLocalizedString(@"Every hour", nil), NSLocalizedString(@"Every day", nil),
+                                   NSLocalizedString(@"Every week", nil), nil];
 }
 
 static NSArray *
@@ -49,7 +49,7 @@ FVKeepValues (void)
 static NSArray *
 FVKeepTitles (void)
 {
-  return [NSArray arrayWithObjects:@"1 week", @"2 weeks", @"1 month", @"3 months", nil];
+  return [NSArray arrayWithObjects:NSLocalizedString(@"1 week", nil), NSLocalizedString(@"2 weeks", nil), NSLocalizedString(@"1 month", nil), NSLocalizedString(@"3 months", nil), nil];
 }
 
 static NSTextField *
@@ -93,9 +93,9 @@ FVShortDate (NSDate *value)
   NSInteger days = [now dayOfCommonEra] - [date dayOfCommonEra];
   NSString *time = [date descriptionWithCalendarFormat:@"%H:%M"];
   if (days == 0)
-    return [@"Today " stringByAppendingString:time];
+    return [NSLocalizedString(@"Today ", nil) stringByAppendingString:time];
   if (days == 1)
-    return [@"Yesterday " stringByAppendingString:time];
+    return [NSLocalizedString(@"Yesterday ", nil) stringByAppendingString:time];
   if (days > 1 && days < 7)
     return [NSString stringWithFormat:@"%@ %ld %@ %@",
                                       [date descriptionWithCalendarFormat:@"%a"],
@@ -135,10 +135,10 @@ FVChangedPhrase (NSDate *value)
   NSInteger days = [[NSCalendarDate calendarDate] dayOfCommonEra] - [date dayOfCommonEra];
   NSString *time = [date descriptionWithCalendarFormat:@"%H:%M"];
   if (days == 0)
-    return [@"today at " stringByAppendingString:time];
+    return [NSLocalizedString(@"today at ", nil) stringByAppendingString:time];
   if (days == 1)
-    return [@"yesterday at " stringByAppendingString:time];
-  return [@"on " stringByAppendingString:FVLongDate (value, @" at ")];
+    return [NSLocalizedString(@"yesterday at ", nil) stringByAppendingString:time];
+  return [NSLocalizedString(@"on ", nil) stringByAppendingString:FVLongDate (value, NSLocalizedString(@" at ", nil))];
 }
 
 /* "rewind-20261126-041335" as "Today 04:13"; any other snapshot by its
@@ -153,7 +153,7 @@ FVSnapshotTitle (NSString *name)
 static NSString *
 FVItemCount (NSUInteger count)
 {
-  return [NSString stringWithFormat:count == 1 ? @"%lu item" : @"%lu items",
+  return [NSString stringWithFormat:count == 1 ? NSLocalizedString(@"%lu item", nil) : NSLocalizedString(@"%lu items", nil),
                                     (unsigned long)count];
 }
 
@@ -239,7 +239,7 @@ FVDrawCentered (NSString *text, NSRect rect, NSDictionary *attributes)
   if (!removed && ![change isEqual:@"changed"])
     return;
   NSColor *color = FVRewindColor (removed ? FVRewindRemoved : FVRewindChanged);
-  NSString *text = removed ? @"Removed since" : @"Changed since";
+  NSString *text = removed ? NSLocalizedString(@"Removed since", nil) : NSLocalizedString(@"Changed since", nil);
   NSDictionary *attributes = FVRewindAttributes (10, YES, color);
   NSSize size = [text sizeWithAttributes:attributes];
   NSRect pill = NSMakeRect (NSMinX (frame) + 2, floor (NSMidY (frame) - 8),
@@ -302,7 +302,7 @@ FVDrawCentered (NSString *text, NSRect rect, NSDictionary *attributes)
   NSDictionary *attributes = [NSDictionary dictionaryWithObjectsAndKeys:
       [NSFont systemFontOfSize:12], NSFontAttributeName,
       [NSColor controlTextColor], NSForegroundColorAttributeName, nil];
-  NSString *title = @"Show only changes";
+  NSString *title = NSLocalizedString(@"Show only changes", nil);
   NSSize size = [title sizeWithAttributes:attributes];
   [title drawAtPoint:NSMakePoint (NSMaxX (track) + 7, NSMidY ([self bounds]) - size.height / 2)
       withAttributes:attributes];
@@ -473,7 +473,7 @@ FVDrawCentered (NSString *text, NSRect rect, NSDictionary *attributes)
   [FVRewindColor (FVRewindLine) set];
   [panel stroke];
   NSDictionary *caption = FVRewindAttributes (10, YES, FVRewindColor (FVRewindFaint));
-  NSString *older = @"OLDER ↑", *now = @"NOW ↓";
+  NSString *older = NSLocalizedString(@"OLDER ↑", nil), *now = NSLocalizedString(@"NOW ↓", nil);
   NSSize size = [older sizeWithAttributes:caption];
   [older drawAtPoint:NSMakePoint (NSMaxX (r) - 12 - size.width, NSMinY (r) + 10)
       withAttributes:caption];
@@ -499,7 +499,7 @@ FVDrawCentered (NSString *text, NSRect rect, NSDictionary *attributes)
          none crowding the shown one. */
       if (!here && i && (i % every || labs ((long)(i - current)) < every))
         continue;
-      NSString *label = i ? FVSnapshotTitle ([versions objectAtIndex:i - 1]) : @"Now";
+      NSString *label = i ? FVSnapshotTitle ([versions objectAtIndex:i - 1]) : NSLocalizedString(@"Now", nil);
       NSDictionary *attributes = FVRewindAttributes (here ? 12 : 11, here,
           here ? FVRewindColor (FVRewindAccent)
                : FVRewindColor (i < 3 ? FVRewindText : FVRewindDim));
@@ -550,7 +550,7 @@ FVDrawHints (NSPoint at, CGFloat middle, BOOL draw)
   FVDrawKey (@"↓", &at, middle, draw);
   FVDrawWords (@"newer", &at, middle, 14, draw);
   FVDrawKey (@"esc", &at, middle, draw);
-  FVDrawWords (@"back to now", &at, middle, 0, draw);
+  FVDrawWords (NSLocalizedString(@"back to now", nil), &at, middle, 0, draw);
   return at.x;
 }
 
@@ -558,11 +558,11 @@ FVDrawHints (NSPoint at, CGFloat middle, BOOL draw)
 - (void)drawBar
 {
   NSUInteger selected = [owner selectedCount];
-  NSString *restore = [NSString stringWithFormat:@"Restore %@",
-      selected == 1 ? @"1 Item" : [NSString stringWithFormat:@"%lu Items",
+  NSString *restore = [NSString stringWithFormat:NSLocalizedString(@"Restore %@", nil),
+      selected == 1 ? NSLocalizedString(@"1 Item", nil) : [NSString stringWithFormat:NSLocalizedString(@"%lu Items", nil),
                                                              (unsigned long)selected]];
   NSDictionary *button = FVRewindAttributes (13, YES, FVRewindColor (FVRewindText));
-  CGFloat cancelWidth = ceil ([@"Cancel" sizeWithAttributes:button].width) + 36;
+  CGFloat cancelWidth = ceil ([NSLocalizedString(@"Cancel", nil) sizeWithAttributes:button].width) + 36;
   CGFloat restoreWidth = ceil ([restore sizeWithAttributes:button].width) + 36;
   CGFloat hintWidth = FVDrawHints (NSZeroPoint, 0, NO);
   CGFloat width = 20 + hintWidth + 18 + 1 + 18 + cancelWidth + 18 + restoreWidth + 14;
@@ -592,7 +592,7 @@ FVDrawHints (NSPoint at, CGFloat middle, BOOL draw)
                                                          yRadius:7];
   [FVRewindColor (FVRewindLine) set];
   [cancel stroke];
-  FVDrawCentered (@"Cancel", cancelRect, button);
+  FVDrawCentered (NSLocalizedString(@"Cancel", nil), cancelRect, button);
 
   restoreRect = NSMakeRect (NSMaxX (cancelRect) + 18, middle - 15, restoreWidth, 30);
   CGFloat alpha = selected ? 1 : .4;
@@ -675,7 +675,7 @@ FVDrawHints (NSPoint at, CGFloat middle, BOOL draw)
                                            styleMask:NSTitledWindowMask
                                              backing:NSBackingStoreBuffered
                                                defer:NO];
-  [panel setTitle:@"Restore"];
+  [panel setTitle:NSLocalizedString(@"Restore", nil)];
   /* Above the viewer, which stands over the rest while rewinding. */
   [panel setLevel:NSModalPanelWindowLevel];
   NSView *content = [panel contentView];
@@ -689,7 +689,7 @@ FVDrawHints (NSPoint at, CGFloat middle, BOOL draw)
   [content addSubview:icon];
   NSTextField *heading = FVRewindLabel (FVRectFromTop (height, textX, top, textWidth,
                                                        FVFieldHeight),
-      [NSString stringWithFormat:@"“%@” is in %@ now, too",
+      [NSString stringWithFormat:NSLocalizedString(@"“%@” is in %@ now, too", nil),
                                  [destination lastPathComponent], folder]);
   [heading setFont:[NSFont boldSystemFontOfSize:14]];
   [[heading cell] setLineBreakMode:NSLineBreakByTruncatingMiddle];
@@ -700,10 +700,10 @@ FVDrawHints (NSPoint at, CGFloat middle, BOOL draw)
       fileModificationDate];
   top += FVFieldHeight + FVLabelGap;
   NSTextField *message = FVRewindLabel (FVRectFromTop (height, textX, top, textWidth, 40),
-      [NSString stringWithFormat:@"The one in %@ was changed %@. The one you are "
-                                 @"restoring is from %@.",
-                                 folder, changed ? FVChangedPhrase (changed) : @"since",
-                                 FVLongDate (taken, @" at ")]);
+      [NSString stringWithFormat:NSLocalizedString(@"The one in %@ was changed %@. The one you are "
+                                 @"restoring is from %@.", nil),
+                                 folder, changed ? FVChangedPhrase (changed) : NSLocalizedString(@"since", nil),
+                                 FVLongDate (taken, NSLocalizedString(@" at ", nil))]);
   [[message cell] setWraps:YES];
   [[message cell] setLineBreakMode:NSLineBreakByWordWrapping];
   [message setFont:[NSFont systemFontOfSize:12.5]];
@@ -713,10 +713,10 @@ FVDrawHints (NSPoint at, CGFloat middle, BOOL draw)
   everyItem = [[NSButton alloc]
       initWithFrame:FVRectFromTop (height, textX - 2, top, 300, FVCheckHeight)];
   [everyItem setButtonType:NSSwitchButton];
-  [everyItem setTitle:@"Do this for every item"];
+  [everyItem setTitle:NSLocalizedString(@"Do this for every item", nil)];
   if (remaining)
     [content addSubview:everyItem];
-  NSArray *titles = [NSArray arrayWithObjects:@"Skip", @"Replace", @"Keep Both", nil];
+  NSArray *titles = [NSArray arrayWithObjects:NSLocalizedString(@"Skip", nil), NSLocalizedString(@"Replace", nil), NSLocalizedString(@"Keep Both", nil), nil];
   CGFloat x = width - FVMargin;
   NSInteger i;
   for (i = [titles count] - 1; i >= 0; i--)
@@ -895,7 +895,7 @@ FVDrawHints (NSPoint at, CGFloat middle, BOOL draw)
    home. */
 - (NSString *)sourceName
 {
-  return [home hasPrefix:@"/Network/"] ? @"the server" : @"this computer";
+  return [home hasPrefix:@"/Network/"] ? NSLocalizedString(@"the server", nil) : NSLocalizedString(@"this computer", nil);
 }
 
 /* Snapshots need the home folder to be a ZFS dataset of its own: its
@@ -913,11 +913,11 @@ FVDrawHints (NSPoint at, CGFloat middle, BOOL draw)
   if ([self homeIsDataset])
     return NO;
   NSRunAlertPanel (title,
-                   @"Your home folder is a plain folder, not a dataset of its own, so it "
+                   NSLocalizedString(@"Your home folder is a plain folder, not a dataset of its own, so it "
                    @"can't have snapshots. Homes made before NextBSD gave each person a "
-                   @"dataset need converting on %@ first.",
+                   @"dataset need converting on %@ first.", nil),
                    @"OK", nil, nil,
-                   [home hasPrefix:@"/Network/"] ? @"the directory server" : @"this computer");
+                   [home hasPrefix:@"/Network/"] ? NSLocalizedString(@"the directory server", nil) : NSLocalizedString(@"this computer", nil));
   return YES;
 }
 
@@ -989,17 +989,17 @@ FVRewindCheckbox (NSView *view, NSRect frame, NSString *title)
                                         styleMask:NSTitledWindowMask
                                           backing:NSBackingStoreBuffered
                                             defer:NO];
-  [schedule setTitle:@"Snapshots"];
+  [schedule setTitle:NSLocalizedString(@"Snapshots", nil)];
   NSView *v = [schedule contentView];
   NSTextField *title = FVRewindLabel (FVRectFromTop (height, FVMargin, top, inner, FVFieldHeight),
-      [NSString stringWithFormat:@"Snapshots of %@'s home", NSUserName ()]);
+      [NSString stringWithFormat:NSLocalizedString(@"Snapshots of %@'s home", nil), NSUserName ()]);
   [title setFont:[NSFont boldSystemFontOfSize:0]];
   [v addSubview:title];
   top += FVFieldHeight + FVGroupGap;
   [v addSubview:FVRewindLabel (FVRectFromTop (height, FVMargin, top, labelWidth, FVFieldHeight),
-                               @"Snapshots:")];
+                               NSLocalizedString(@"Snapshots:", nil))];
   enabledBox = FVRewindCheckbox (v, FVRectFromTop (height, x, top + 2, 60, FVCheckHeight),
-                                 @"On");
+                                 NSLocalizedString(@"On", nil));
   [enabledBox setTarget:self];
   [enabledBox setAction:@selector (enabledChanged:)];
   statusLabel = FVRewindLabel (FVRectFromTop (height, x + 60 + FVLabelGap, top,
@@ -1010,7 +1010,7 @@ FVRewindCheckbox (NSView *view, NSRect frame, NSString *title)
   [v addSubview:statusLabel];
   top += FVFieldHeight + FVStackGap;
   [v addSubview:FVRewindLabel (FVRectFromTop (height, FVMargin, top, labelWidth, FVFieldHeight),
-                               @"How often:")];
+                               NSLocalizedString(@"How often:", nil))];
   freqPopUp = FVRewindPopUp (v, FVRectFromTop (height, x, top, 170, FVFieldHeight),
                              FVFreqTitles ());
   [freqPopUp setTarget:self];
@@ -1024,27 +1024,27 @@ FVRewindCheckbox (NSView *view, NSRect frame, NSString *title)
                            times);
   top += FVFieldHeight + FVStackGap;
   [v addSubview:FVRewindLabel (FVRectFromTop (height, FVMargin, top, labelWidth, FVFieldHeight),
-                               @"Keep for:")];
+                               NSLocalizedString(@"Keep for:", nil))];
   keepPopUp = FVRewindPopUp (v, FVRectFromTop (height, x, top, 170, FVFieldHeight),
                              FVKeepTitles ());
   top += FVFieldHeight + FVLabelGap;
   NSTextField *hint = FVRewindLabel (FVRectFromTop (height, x, top, width - FVMargin - x, 18),
-                                     @"Older snapshots are removed automatically.");
+                                     NSLocalizedString(@"Older snapshots are removed automatically.", nil));
   [hint setTextColor:[NSColor secondaryLabelColor]];
   [hint setFont:[NSFont systemFontOfSize:[NSFont smallSystemFontSize]]];
   [v addSubview:hint];
   top += 18 + FVGroupGap;
   thinBox = FVRewindCheckbox (v, FVRectFromTop (height, x - 2, top, 310, FVCheckHeight),
-                              @"After 2 days, keep one a day");
+                              NSLocalizedString(@"After 2 days, keep one a day", nil));
   top += FVCheckSpacing;
   beforeBox = FVRewindCheckbox (v, FVRectFromTop (height, x - 2, top, 310, FVCheckHeight),
-                                @"Take one before each system update");
+                                NSLocalizedString(@"Take one before each system update", nil));
   top += FVCheckSpacing;
   lowBox = FVRewindCheckbox (v, FVRectFromTop (height, x - 2, top, 310, FVCheckHeight),
-                             @"When space runs low, remove the oldest");
+                             NSLocalizedString(@"When space runs low, remove the oldest", nil));
   top += FVCheckHeight + FVGroupGap;
   NSTextField *where = FVRewindLabel (FVRectFromTop (height, FVMargin, top, inner, 18),
-      [NSString stringWithFormat:@"Snapshots are kept on %@, in your home folder's dataset.",
+      [NSString stringWithFormat:NSLocalizedString(@"Snapshots are kept on %@, in your home folder's dataset.", nil),
                                  [self sourceName]]);
   [where setTextColor:[NSColor secondaryLabelColor]];
   [where setFont:[NSFont systemFontOfSize:[NSFont smallSystemFontSize]]];
@@ -1054,7 +1054,7 @@ FVRewindCheckbox (NSView *view, NSRect frame, NSString *title)
      at the right. */
   NSButton *now = AUTORELEASE ([[NSButton alloc]
       initWithFrame:NSMakeRect (FVMargin, FVBottomMargin, 160, FVButtonHeight)]);
-  [now setTitle:@"Take Snapshot Now"];
+  [now setTitle:NSLocalizedString(@"Take Snapshot Now", nil)];
   [now setTarget:self];
   [now setAction:@selector (takeSnapshotNow:)];
   [v addSubview:now];
@@ -1062,14 +1062,14 @@ FVRewindCheckbox (NSView *view, NSRect frame, NSString *title)
   NSButton *cancel = AUTORELEASE ([[NSButton alloc]
       initWithFrame:NSMakeRect (saveX - FVButtonGap - FVButtonMinWidth, FVBottomMargin,
                                 FVButtonMinWidth, FVButtonHeight)]);
-  [cancel setTitle:@"Cancel"];
+  [cancel setTitle:NSLocalizedString(@"Cancel", nil)];
   [cancel setKeyEquivalent:@"\e"];
   [cancel setTarget:self];
   [cancel setAction:@selector (cancelSchedule:)];
   [v addSubview:cancel];
   NSButton *save = AUTORELEASE ([[NSButton alloc]
       initWithFrame:NSMakeRect (saveX, FVBottomMargin, 112, FVButtonHeight)]);
-  [save setTitle:@"Save Schedule"];
+  [save setTitle:NSLocalizedString(@"Save Schedule", nil)];
   [save setKeyEquivalent:@"\r"];
   [save setTarget:self];
   [save setAction:@selector (saveSchedule:)];
@@ -1087,18 +1087,18 @@ FVRewindCheckbox (NSView *view, NSRect frame, NSString *title)
 
 - (void)showStatus
 {
-  NSDictionary *status = [self readKeyValues:@"Status"];
+  NSDictionary *status = [self readKeyValues:NSLocalizedString(@"Status", nil)];
   NSString *count = [status objectForKey:@"count"];
   if ([enabledBox state] != NSOnState && ![count intValue])
     {
-      [statusLabel setStringValue:@"Off"];
+      [statusLabel setStringValue:NSLocalizedString(@"Off", nil)];
       return;
     }
   double used = [[status objectForKey:@"used"] doubleValue] / (1024.0 * 1024.0);
   NSString *latest = [status objectForKey:@"latest"];
   [statusLabel setStringValue:
-      [NSString stringWithFormat:@"%d kept · %.1f MB%@", [count intValue], used,
-                                 [latest length] ? [@" · latest "
+      [NSString stringWithFormat:NSLocalizedString(@"%d kept · %.1f MB%@", nil), [count intValue], used,
+                                 [latest length] ? [NSLocalizedString(@" · latest ", nil)
                                      stringByAppendingString:FVSnapshotTitle (latest)]
                                                  : @""]];
 }
@@ -1119,11 +1119,11 @@ FVRewindCheckbox (NSView *view, NSRect frame, NSString *title)
    Snapshot Now for one at once. */
 - (void)showSnapshots:(id)sender
 {
-  if ([self explainIfNotDataset:@"Snapshots"])
+  if ([self explainIfNotDataset:NSLocalizedString(@"Snapshots", nil)])
     return;
   if (schedule == nil)
     [self buildSchedule];
-  NSDictionary *s = [self readKeyValues:@"Schedule"];
+  NSDictionary *s = [self readKeyValues:NSLocalizedString(@"Schedule", nil)];
   [enabledBox setState:[[s objectForKey:@"enabled"] isEqual:@"1"] ? NSOnState : NSOffState];
   [self selectValue:[s objectForKey:@"freq"] inPopUp:freqPopUp
              values:FVFreqValues () fallback:@"hourly"];
@@ -1162,13 +1162,13 @@ FVRewindCheckbox (NSView *view, NSRect frame, NSString *title)
       || ![text writeToFile:[[self rewindDirectory] stringByAppendingPathComponent:@"Schedule"]
                  atomically:YES])
     {
-      NSRunAlertPanel (@"Snapshots", @"The schedule couldn't be saved in %@.", @"OK", nil,
+      NSRunAlertPanel (NSLocalizedString(@"Snapshots", nil), NSLocalizedString(@"The schedule couldn't be saved in %@.", nil), @"OK", nil,
                        nil, [self rewindDirectory]);
       return;
     }
   [NSApp stopModal];
-  [viewer showNote:[enabledBox state] == NSOnState ? @"Snapshot schedule saved."
-                                                   : @"Scheduled snapshots are off."
+  [viewer showNote:[enabledBox state] == NSOnState ? NSLocalizedString(@"Snapshot schedule saved.", nil)
+                                                   : NSLocalizedString(@"Scheduled snapshots are off.", nil)
               busy:NO];
   [viewer performSelector:@selector (clearNote) withObject:nil afterDelay:8];
 }
@@ -1190,19 +1190,19 @@ FVRewindCheckbox (NSView *view, NSRect frame, NSString *title)
       || ![@"" writeToFile:[[self rewindDirectory] stringByAppendingPathComponent:@"SnapshotNow"]
                atomically:YES])
     {
-      NSRunAlertPanel (@"Snapshots", @"A snapshot couldn't be asked for in %@.", @"OK", nil,
+      NSRunAlertPanel (NSLocalizedString(@"Snapshots", nil), NSLocalizedString(@"A snapshot couldn't be asked for in %@.", nil), @"OK", nil,
                        nil, [self rewindDirectory]);
       return;
     }
   [NSApp stopModal];
   ASSIGN (namesBefore, [self snapshotNames]);
-  ASSIGN (latestBefore, [[self readKeyValues:@"Status"] objectForKey:@"latest"]);
+  ASSIGN (latestBefore, [[self readKeyValues:NSLocalizedString(@"Status", nil)] objectForKey:@"latest"]);
   ASSIGN (askedAt, [NSDate date]);
   DESTROY (takenName);
   [NSObject cancelPreviousPerformRequestsWithTarget:viewer selector:@selector (clearNote)
                                              object:nil];
-  [viewer showNote:@"Taking a snapshot of your home folder… it appears in Rewind in "
-                   @"under a minute."
+  [viewer showNote:NSLocalizedString(@"Taking a snapshot of your home folder… it appears in Rewind in "
+                   @"under a minute.", nil)
               busy:YES];
   [snapshotTimer invalidate];
   ASSIGN (snapshotTimer, [NSTimer scheduledTimerWithTimeInterval:2
@@ -1217,7 +1217,7 @@ FVRewindCheckbox (NSView *view, NSRect frame, NSString *title)
    .zfs/snapshot if Status lags. */
 - (void)checkSnapshot:(NSTimer *)sender
 {
-  NSDictionary *status = [self readKeyValues:@"Status"];
+  NSDictionary *status = [self readKeyValues:NSLocalizedString(@"Status", nil)];
   NSString *latest = [status objectForKey:@"latest"];
   NSArray *names = [self snapshotNames];
   NSString *name = nil;
@@ -1242,8 +1242,8 @@ FVRewindCheckbox (NSView *view, NSRect frame, NSString *title)
   DESTROY (snapshotTimer);
   if (name == nil)
     {
-      [viewer showNote:[NSString stringWithFormat:@"No snapshot yet: %@ hasn't taken it. "
-                                                  @"It appears in Rewind once it's taken.",
+      [viewer showNote:[NSString stringWithFormat:NSLocalizedString(@"No snapshot yet: %@ hasn't taken it. "
+                                                  @"It appears in Rewind once it's taken.", nil),
                                                   [self sourceName]]
                   busy:NO];
       return;
@@ -1258,10 +1258,10 @@ FVRewindCheckbox (NSView *view, NSRect frame, NSString *title)
         count += [each hasPrefix:@"rewind-"];
     }
   NSDate *taken = FVSnapshotStamp (name);
-  [viewer showNote:[NSString stringWithFormat:@"Snapshot taken: %@. %lu %@, %@.",
+  [viewer showNote:[NSString stringWithFormat:NSLocalizedString(@"Snapshot taken: %@. %lu %@, %@.", nil),
                                               taken ? FVShortDate (taken) : name,
                                               (unsigned long)count,
-                                              count == 1 ? @"snapshot" : @"snapshots",
+                                              count == 1 ? NSLocalizedString(@"snapshot", nil) : NSLocalizedString(@"snapshots", nil),
                                               FVSizeString ([[status objectForKey:@"used"]
                                                                 longLongValue])]
               busy:NO];
@@ -1446,20 +1446,20 @@ FVNewestFirst (id a, id b, void *context)
 
 - (void)enterRewind
 {
-  if ([self explainIfNotDataset:@"Rewind"])
+  if ([self explainIfNotDataset:NSLocalizedString(@"Rewind", nil)])
     return;
   if ([self relativeInHome:[viewer currentPath]] == nil)
     {
-      NSRunAlertPanel (@"Rewind", @"Rewind shows earlier versions of folders in your home folder.",
+      NSRunAlertPanel (NSLocalizedString(@"Rewind", nil), NSLocalizedString(@"Rewind shows earlier versions of folders in your home folder.", nil),
                        @"OK", nil, nil);
       return;
     }
   ASSIGN (versions, [self loadVersions]);
   if (![versions count])
     {
-      NSRunAlertPanel (@"Rewind",
-                       @"There are no snapshots of your home folder yet. Use Snapshots to "
-                       @"turn them on, or to take one now.",
+      NSRunAlertPanel (NSLocalizedString(@"Rewind", nil),
+                       NSLocalizedString(@"There are no snapshots of your home folder yet. Use Snapshots to "
+                       @"turn them on, or to take one now.", nil),
                        @"OK", nil, nil);
       return;
     }
@@ -1516,7 +1516,7 @@ FVNewestFirst (id a, id b, void *context)
         }
       [viewer navigate:folder];
     }
-  [[viewer window] setTitle:@"File Viewer"];
+  [[viewer window] setTitle:NSLocalizedString(@"File Viewer", nil)];
   [window makeKeyAndOrderFront:nil];
 }
 
@@ -1669,9 +1669,9 @@ FVNewestFirst (id a, id b, void *context)
 
 - (NSString *)statusLine
 {
-  return [NSString stringWithFormat:@"%@ as they were on %@ · %lu removed since, "
-                                    @"%lu changed since",
-                                    FVItemCount (shownCount), FVLongDate ([self shownDate], @" at "),
+  return [NSString stringWithFormat:NSLocalizedString(@"%@ as they were on %@ · %lu removed since, "
+                                    @"%lu changed since", nil),
+                                    FVItemCount (shownCount), FVLongDate ([self shownDate], NSLocalizedString(@" at ", nil)),
                                     (unsigned long)removedCount, (unsigned long)changedCount];
 }
 
@@ -1737,7 +1737,7 @@ FVNewestFirst (id a, id b, void *context)
   NSUInteger count = [done count];
   if (count)
     {
-      [viewer showNote:[NSString stringWithFormat:@"Restored %@.", FVItemCount (count)] busy:NO];
+      [viewer showNote:[NSString stringWithFormat:NSLocalizedString(@"Restored %@.", nil), FVItemCount (count)] busy:NO];
       [viewer performSelector:@selector (clearNote) withObject:nil afterDelay:8];
     }
 }

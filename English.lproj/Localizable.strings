@@ -1,0 +1,1352 @@
+/* FVApplication.m:136, FVApplication.m:329 */
+"Window" = "Window";
+
+/* FVApplication.m:282, FVDesktop.m:1385, FVEject.m:147, FVOperations.m:60, FVWindow.m:3480, FVWindow.m:3704, FVWindow.m:3826 */
+"Workspace" = "Workspace";
+
+/* FVApplication.m:283 */
+"About Workspace" = "About Workspace";
+
+/* FVApplication.m:286 */
+"Preferences…" = "Preferences…";
+
+/* FVApplication.m:289, FVApplication.m:300, FVDesktop.m:1080, FVModel.m:419, FVPanels.m:434, FVWindow.m:3402 */
+"File" = "File";
+
+/* FVApplication.m:290 */
+"New Window" = "New Window";
+
+/* FVApplication.m:290, FVDesktop.m:1083, FVDesktop.m:1089, FVPanels.m:815, FVWindow.m:960, FVWindow.m:2513, FVWindow.m:3405, FVWindow.m:3414, FVWindow.m:3422 */
+"Open" = "Open";
+
+/* FVApplication.m:290, FVDesktop.m:1089, FVWindow.m:3405 */
+"Open With…" = "Open With…";
+
+/* FVApplication.m:291 */
+"Open Folder in New Window" = "Open Folder in New Window";
+
+/* FVApplication.m:291, FVWindow.m:3406 */
+"Show Package Contents" = "Show Package Contents";
+
+/* FVApplication.m:292, FVDesktop.m:1062, FVWindow.m:3449, FVWindow.m:3824 */
+"New Folder" = "New Folder";
+
+/* FVApplication.m:292, FVDesktop.m:1089, FVWindow.m:3406, FVWindow.m:3823 */
+"Rename" = "Rename";
+
+/* FVApplication.m:292, FVApplication.m:306, FVWindow.m:3414 */
+"Delete Permanently…" = "Delete Permanently…";
+
+/* FVApplication.m:292, FVDesktop.m:1084, FVDesktop.m:1089, FVWindow.m:3406, FVWindow.m:3414, FVWindow.m:3422 */
+"Get Info" = "Get Info";
+
+/* FVApplication.m:293, FVApplication.m:300, FVDesktop.m:1090, FVWindow.m:3407 */
+"Add to Favorites" = "Add to Favorites";
+
+/* FVApplication.m:293, FVDesktop.m:1090, FVWindow.m:3406 */
+"Add to Dock" = "Add to Dock";
+
+/* FVApplication.m:293 */
+"Close" = "Close";
+
+/* FVApplication.m:303 */
+"Edit" = "Edit";
+
+/* FVApplication.m:304 */
+"Undo Last Safe Operation" = "Undo Last Safe Operation";
+
+/* FVApplication.m:304 */
+"Cut" = "Cut";
+
+/* FVApplication.m:304, FVDesktop.m:1090, FVPanels.m:513, FVWindow.m:3407, FVWindow.m:3822 */
+"Copy" = "Copy";
+
+/* FVApplication.m:304 */
+"Paste" = "Paste";
+
+/* FVApplication.m:305 */
+"Select All" = "Select All";
+
+/* FVApplication.m:305 */
+"Copy Path" = "Copy Path";
+
+/* FVApplication.m:305, FVDesktop.m:1091, FVWindow.m:3407, FVWindow.m:3822 */
+"Duplicate" = "Duplicate";
+
+/* FVApplication.m:305 */
+"Move To…" = "Move To…";
+
+/* FVApplication.m:306, FVDesktop.m:1091, FVWindow.m:3407, FVWindow.m:3823 */
+"Move to Trash" = "Move to Trash";
+
+/* FVApplication.m:306, FVWindow.m:3415, FVWindow.m:3445 */
+"Empty Trash…" = "Empty Trash…";
+
+/* FVApplication.m:307 */
+"Cancel Work" = "Cancel Work";
+
+/* FVApplication.m:312 */
+"View" = "View";
+
+/* FVApplication.m:313, FVWindow.m:1501 */
+"List" = "List";
+
+/* FVApplication.m:313, FVWindow.m:1502 */
+"Columns" = "Columns";
+
+/* FVApplication.m:313, FVWindow.m:1503 */
+"Icons" = "Icons";
+
+/* FVApplication.m:313 */
+"Larger Icons" = "Larger Icons";
+
+/* FVApplication.m:314 */
+"Smaller Icons" = "Smaller Icons";
+
+/* FVApplication.m:314 */
+"Show Hidden Files" = "Show Hidden Files";
+
+/* FVApplication.m:314 */
+"Folders First" = "Folders First";
+
+/* FVApplication.m:315, FVWindow.m:1499 */
+"Refresh" = "Refresh";
+
+/* FVApplication.m:315, FVWindow.m:1515 */
+"Search" = "Search";
+
+/* FVApplication.m:320, FVApplication.m:327, FVWindow.m:730 */
+"Go" = "Go";
+
+/* FVApplication.m:321, FVWindow.m:1495 */
+"Back" = "Back";
+
+/* FVApplication.m:321, FVWindow.m:1496 */
+"Forward" = "Forward";
+
+/* FVApplication.m:321 */
+"Parent Folder" = "Parent Folder";
+
+/* FVApplication.m:321, FVWindow.m:1498 */
+"Home" = "Home";
+
+/* FVApplication.m:322 */
+"Go to Folder…" = "Go to Folder…";
+
+/* FVApplication.m:322, FVApplication.m:327, FVRewind.m:1449, FVRewind.m:1453, FVRewind.m:1460, FVWindow.m:1506 */
+"Rewind" = "Rewind";
+
+/* FVApplication.m:329 */
+"Minimize" = "Minimize";
+
+/* FVApplication.m:334 */
+"Help" = "Help";
+
+/* FVApplication.m:334 */
+"Workspace Help" = "Workspace Help";
+
+/* FVApplication.m:551 */
+"Preferences" = "Preferences";
+
+/* FVApplication.m:569 */
+"Show thumbnails" = "Show thumbnails";
+
+/* FVApplication.m:578 */
+"Show hidden files and directories" = "Show hidden files and directories";
+
+/* FVApplication.m:586 */
+"Changes apply to all open windows." = "Changes apply to all open windows.";
+
+/* FVApplication.m:594 */
+"General" = "General";
+
+/* FVApplication.m:599, FVDesktop.m:1061, FVDesktop.m:1221, FVDesktop.m:1266 */
+"Desktop" = "Desktop";
+
+/* FVApplication.m:604 */
+"Dock" = "Dock";
+
+/* FVApplication.m:609 */
+"Background" = "Background";
+
+/* FVBackgroundSettings.m:186 */
+"Desktop background:" = "Desktop background:";
+
+/* FVBackgroundSettings.m:208 */
+"Speed:" = "Speed:";
+
+/* FVBackgroundSettings.m:218 */
+"Slow" = "Slow";
+
+/* FVBackgroundSettings.m:221 */
+"Fast" = "Fast";
+
+/* FVBackgroundSettings.m:230 */
+"Show on every display" = "Show on every display";
+
+/* FVBackgroundSettings.m:238 */
+"Options…" = "Options…";
+
+/* FVBackgroundSettings.m:246 */
+"Color:" = "Color:";
+
+/* FVBackgroundSettings.m:267 */
+"Backgrounds are InnerSpace modules, installed in\nLibrary/InnerSpace. Changes apply at once." = "Backgrounds are InnerSpace modules, installed in\nLibrary/InnerSpace. Changes apply at once.";
+
+/* FVBackgroundSettings.m:326 */
+"Color in Light:" = "Color in Light:";
+
+/* FVBackgroundSettings.m:326 */
+"Color in Dark:" = "Color in Dark:";
+
+/* FVDesktop.m:1063, FVWindow.m:3451 */
+"Paste Item" = "Paste Item";
+
+/* FVDesktop.m:1064 */
+"Clean Up" = "Clean Up";
+
+/* FVDesktop.m:1065, FVDesktop.m:1070 */
+"Sort By" = "Sort By";
+
+/* FVDesktop.m:1066, FVWindow.m:1565 */
+"Name" = "Name";
+
+/* FVDesktop.m:1067, FVWindow.m:1565 */
+"Kind" = "Kind";
+
+/* FVDesktop.m:1068 */
+"Date Modified" = "Date Modified";
+
+/* FVDesktop.m:1071 */
+"Change Background…" = "Change Background…";
+
+/* FVDesktop.m:1086, FVWindow.m:960, FVWindow.m:3422 */
+"Eject" = "Eject";
+
+/* FVDesktop.m:1090, FVWindow.m:3406 */
+"Make Alias" = "Make Alias";
+
+/* FVDesktop.m:1090 */
+"Show in File Viewer" = "Show in File Viewer";
+
+/* FVDesktop.m:1261, FVWindow.m:3107 */
+"New Folder %lu" = "New Folder %lu";
+
+/* FVDesktop.m:1385 */
+"Can’t Rename" = "Can’t Rename";
+
+/* FVDesktopSettings.m:126 */
+"NeXT miniwindows" = "NeXT miniwindows";
+
+/* FVDesktopSettings.m:126 */
+"WindowServer previews" = "WindowServer previews";
+
+/* FVDesktopSettings.m:127 */
+"Into the Dock" = "Into the Dock";
+
+/* FVDesktopSettings.m:129 */
+"Right" = "Right";
+
+/* FVDesktopSettings.m:129 */
+"Left" = "Left";
+
+/* FVDesktopSettings.m:129 */
+"Top" = "Top";
+
+/* FVDesktopSettings.m:129 */
+"Bottom" = "Bottom";
+
+/* FVDesktopSettings.m:131 */
+"Mac (menu bar)" = "Mac (menu bar)";
+
+/* FVDesktopSettings.m:132 */
+"Windows (in each window)" = "Windows (in each window)";
+
+/* FVDesktopSettings.m:134 */
+"Original NeXT" = "Original NeXT";
+
+/* FVDesktopSettings.m:134, FVDesktopSettings.m:136, FVDesktopSettings.m:140, FVDesktopSettings.m:574 */
+"Mac" = "Mac";
+
+/* FVDesktopSettings.m:134, FVDesktopSettings.m:136, FVDesktopSettings.m:140, FVDesktopSettings.m:574 */
+"Windows" = "Windows";
+
+/* FVDesktopSettings.m:138 */
+"Dark" = "Dark";
+
+/* FVDesktopSettings.m:138 */
+"Light" = "Light";
+
+/* FVDesktopSettings.m:142 */
+"Files and folders" = "Files and folders";
+
+/* FVDesktopSettings.m:142 */
+"Files, folders and disks" = "Files, folders and disks";
+
+/* FVDesktopSettings.m:572 */
+"Choose your style:" = "Choose your style:";
+
+/* FVDesktopSettings.m:596 */
+"Dock position:" = "Dock position:";
+
+/* FVDesktopSettings.m:601 */
+"Menu style:" = "Menu style:";
+
+/* FVDesktopSettings.m:603 */
+"Minimize windows:" = "Minimize windows:";
+
+/* FVDesktopSettings.m:611 */
+"Dock style:" = "Dock style:";
+
+/* FVDesktopSettings.m:616 */
+"Scroller style:" = "Scroller style:";
+
+/* FVDesktopSettings.m:618 */
+"Window style:" = "Window style:";
+
+/* FVDesktopSettings.m:620 */
+"Appearance:" = "Appearance:";
+
+/* FVDesktopSettings.m:622 */
+"Desktop icons:" = "Desktop icons:";
+
+/* FVDesktopSettings.m:626 */
+"The theme sets the defaults; changes apply at once." = "The theme sets the defaults; changes apply at once.";
+
+/* FVDesktopSettings.m:695 */
+"Use style default (%@)" = "Use style default (%@)";
+
+/* FVDesktopSettings.m:696 */
+"Use theme default (%@)" = "Use theme default (%@)";
+
+/* FVDesktopSettings.m:709 */
+"The Dock can't be at the top with the Mac menu bar." = "The Dock can't be at the top with the Mac menu bar.";
+
+/* FVDesktopSettings.m:718 */
+"%@ pixels" = "%@ pixels";
+
+/* FVDockSettings.m:64 */
+"Bluetooth" = "Bluetooth";
+
+/* FVDockSettings.m:65 */
+"Battery" = "Battery";
+
+/* FVDockSettings.m:66 */
+"Sound" = "Sound";
+
+/* FVDockSettings.m:67 */
+"Input source" = "Input source";
+
+/* FVDockSettings.m:68 */
+"Clock" = "Clock";
+
+/* FVDockSettings.m:161 */
+"Size:" = "Size:";
+
+/* FVDockSettings.m:165 */
+"Small" = "Small";
+
+/* FVDockSettings.m:168 */
+"Large" = "Large";
+
+/* FVDockSettings.m:174 */
+"Magnification:" = "Magnification:";
+
+/* FVDockSettings.m:184 */
+"Restore Defaults" = "Restore Defaults";
+
+/* FVDockSettings.m:190 */
+"Dots:" = "Dots:";
+
+/* FVDockSettings.m:195 */
+"Under open applications" = "Under open applications";
+
+/* FVDockSettings.m:196 */
+"Under applications not open" = "Under applications not open";
+
+/* FVDockSettings.m:202 */
+"Animate opening applications" = "Animate opening applications";
+
+/* FVDockSettings.m:206 */
+"Bounce when an application needs attention" = "Bounce when an application needs attention";
+
+/* FVDockSettings.m:210 */
+"Open applications with a single click" = "Open applications with a single click";
+
+/* FVDockSettings.m:217 */
+"Status extras" = "Status extras";
+
+/* FVDockSettings.m:223 */
+"Show in the Dock or menu bar:" = "Show in the Dock or menu bar:";
+
+/* FVEject.m:140 */
+"The disk “%@” wasn’t ejected because one or more programs may be using it." = "The disk “%@” wasn’t ejected because one or more programs may be using it.";
+
+/* FVEject.m:143 */
+"You don’t have permission to eject “%@”." = "You don’t have permission to eject “%@”.";
+
+/* FVEject.m:145 */
+"The disk “%@” wasn’t ejected%@" = "The disk “%@” wasn’t ejected%@";
+
+/* FVEject.m:147 */
+"Disk Not Ejected" = "Disk Not Ejected";
+
+/* FVEject.m:225 */
+"the disk service isn’t available" = "the disk service isn’t available";
+
+/* FVEject.m:240 */
+"it isn’t a disk the system manages" = "it isn’t a disk the system manages";
+
+/* FVInspector.m:148, FVInspector.m:595, FVInspector.m:610 */
+"Inspector" = "Inspector";
+
+/* FVInspector.m:170 */
+"Type a new name and press Return to rename." = "Type a new name and press Return to rename.";
+
+/* FVInspector.m:180, FVInspector.m:343, FVInspector.m:440, FVInspector.m:448, FVInspector.m:450, FVInspector.m:510, FVInspector.m:514 */
+"Size" = "Size";
+
+/* FVInspector.m:180, FVInspector.m:451, FVInspector.m:515, FVWindow.m:1594 */
+"Location" = "Location";
+
+/* FVInspector.m:180, FVInspector.m:454, FVInspector.m:516 */
+"Created" = "Created";
+
+/* FVInspector.m:180, FVInspector.m:455, FVInspector.m:517, FVWindow.m:1565, FVWindow.m:1927 */
+"Modified" = "Modified";
+
+/* FVInspector.m:181, FVInspector.m:457, FVInspector.m:518 */
+"Link to" = "Link to";
+
+/* FVInspector.m:203 */
+"Ownership and Permissions" = "Ownership and Permissions";
+
+/* FVInspector.m:208 */
+"Owner:" = "Owner:";
+
+/* FVInspector.m:219 */
+"Group:" = "Group:";
+
+/* FVInspector.m:231 */
+"Read" = "Read";
+
+/* FVInspector.m:231 */
+"Write" = "Write";
+
+/* FVInspector.m:231 */
+"Execute" = "Execute";
+
+/* FVInspector.m:232 */
+"Owner" = "Owner";
+
+/* FVInspector.m:232 */
+"Group" = "Group";
+
+/* FVInspector.m:232 */
+"Others" = "Others";
+
+/* FVInspector.m:261 */
+"%@ can %@" = "%@ can %@";
+
+/* FVInspector.m:280 */
+"Apply" = "Apply";
+
+/* FVInspector.m:286 */
+"Revert" = "Revert";
+
+/* FVInspector.m:340 */
+"%@ in %llu %@" = "%@ in %llu %@";
+
+/* FVInspector.m:341, FVPanels.m:568 */
+"item" = "item";
+
+/* FVInspector.m:341, FVPanels.m:568 */
+"items" = "items";
+
+/* FVInspector.m:342, FVInspector.m:514 */
+"%@ in all" = "%@ in all";
+
+/* FVInspector.m:440, FVInspector.m:510 */
+"Calculating…" = "Calculating…";
+
+/* FVInspector.m:445 */
+"%@ (%llu bytes)" = "%@ (%llu bytes)";
+
+/* FVInspector.m:450, FVModel.m:413, FVModel.m:435, FVPanels.m:486 */
+"Unavailable" = "Unavailable";
+
+/* FVInspector.m:453 */
+"Unknown" = "Unknown";
+
+/* FVInspector.m:463 */
+"This item is no longer there." = "This item is no longer there.";
+
+/* FVInspector.m:465 */
+"A symbolic link has no permissions of its own; inspect the item it points to." = "A symbolic link has no permissions of its own; inspect the item it points to.";
+
+/* FVInspector.m:469 */
+"Only %@ or an administrator can change these." = "Only %@ or an administrator can change these.";
+
+/* FVInspector.m:472 */
+"Changes apply when you click Apply." = "Changes apply when you click Apply.";
+
+/* FVInspector.m:473 */
+"Changes apply when you click Apply. Only an administrator can change the owner." = "Changes apply when you click Apply. Only an administrator can change the owner.";
+
+/* FVInspector.m:496, FVPanels.m:169, FVRewind.m:156 */
+"%lu items" = "%lu items";
+
+/* FVInspector.m:502 */
+"%lu folder" = "%lu folder";
+
+/* FVInspector.m:502 */
+"%lu folders" = "%lu folders";
+
+/* FVInspector.m:505 */
+"%lu file" = "%lu file";
+
+/* FVInspector.m:505 */
+"%lu files" = "%lu files";
+
+/* FVInspector.m:515 */
+"Several folders" = "Several folders";
+
+/* FVInspector.m:524 */
+"Select one item to see or change its owner and permissions." = "Select one item to see or change its owner and permissions.";
+
+/* FVInspector.m:595 */
+"The change couldn’t be made." = "The change couldn’t be made.";
+
+/* FVInspector.m:610 */
+"The item couldn’t be renamed." = "The item couldn’t be renamed.";
+
+/* FVModel.m:164 */
+"Today at %@" = "Today at %@";
+
+/* FVModel.m:166 */
+"Yesterday at %@" = "Yesterday at %@";
+
+/* FVModel.m:167 */
+"%@ at %@" = "%@ at %@";
+
+/* FVModel.m:415, FVModel.m:514 */
+"Broken symbolic link" = "Broken symbolic link";
+
+/* FVModel.m:415, FVPanels.m:431 */
+"Symbolic link" = "Symbolic link";
+
+/* FVModel.m:416, FVWindow.m:3442 */
+"Folder" = "Folder";
+
+/* FVModel.m:418 */
+" file" = " file";
+
+/* FVOperations.m:166 */
+" copy" = " copy";
+
+/* FVOperations.m:167 */
+" copy %lu" = " copy %lu";
+
+/* FVOperations.m:193 */
+" (restored)" = " (restored)";
+
+/* FVOperations.m:194 */
+" (restored %lu)" = " (restored %lu)";
+
+/* FVOperations.m:254 */
+"Cancelled; source retained." = "Cancelled; source retained.";
+
+/* FVOperations.m:267 */
+"Cannot read complete symbolic link" = "Cannot read complete symbolic link";
+
+/* FVOperations.m:274 */
+"Cannot copy link: %s" = "Cannot copy link: %s";
+
+/* FVOperations.m:281 */
+"Cannot read %@: %s" = "Cannot read %@: %s";
+
+/* FVOperations.m:286 */
+"Source changed before opening" = "Source changed before opening";
+
+/* FVOperations.m:293 */
+"Cannot create %@: %s" = "Cannot create %@: %s";
+
+/* FVOperations.m:349 */
+"Copy of %@ incomplete: %s. Source retained." = "Copy of %@ incomplete: %s. Source retained.";
+
+/* FVOperations.m:358 */
+"Recursive directory cycle detected; source retained" = "Recursive directory cycle detected; source retained";
+
+/* FVOperations.m:362 */
+"Cannot read directory %@: %s" = "Cannot read directory %@: %s";
+
+/* FVOperations.m:368 */
+"Directory changed before opening" = "Directory changed before opening";
+
+/* FVOperations.m:374 */
+"Cannot enumerate directory" = "Cannot enumerate directory";
+
+/* FVOperations.m:379 */
+"Cannot create destination directory" = "Cannot create destination directory";
+
+/* FVOperations.m:385 */
+"Cannot open destination directory" = "Cannot open destination directory";
+
+/* FVOperations.m:397 */
+"Unrepresentable filename; source retained" = "Unrepresentable filename; source retained";
+
+/* FVOperations.m:410 */
+"Directory enumeration failed" = "Directory enumeration failed";
+
+/* FVOperations.m:412 */
+"Directory changed while copying; source retained" = "Directory changed while copying; source retained";
+
+/* FVOperations.m:416 */
+"Cannot preserve directory metadata" = "Cannot preserve directory metadata";
+
+/* FVOperations.m:422 */
+"Sockets, devices and FIFOs are not copied" = "Sockets, devices and FIFOs are not copied";
+
+/* FVOperations.m:424 */
+"Source changed during copy; source retained" = "Source changed during copy; source retained";
+
+/* FVOperations.m:444 */
+"Cannot open private staging directory" = "Cannot open private staging directory";
+
+/* FVOperations.m:676 */
+"Cancelled" = "Cancelled";
+
+/* FVOperations.m:679 */
+"Paths must be absolute and representable without embedded NUL characters" = "Paths must be absolute and representable without embedded NUL characters";
+
+/* FVOperations.m:691 */
+"Source and destination are the same file" = "Source and destination are the same file";
+
+/* FVOperations.m:695 */
+"A folder cannot be placed inside itself" = "A folder cannot be placed inside itself";
+
+/* FVOperations.m:709 */
+"Source identity changed during move; inspect retained destination %@" = "Source identity changed during move; inspect retained destination %@";
+
+/* FVOperations.m:711 */
+"Source changed during move; restored without overwriting" = "Source changed during move; restored without overwriting";
+
+/* FVOperations.m:719 */
+"Can’t write in “%@”: %s." = "Can’t write in “%@”: %s.";
+
+/* FVOperations.m:727 */
+"Cancelled before publication; source retained" = "Cancelled before publication; source retained";
+
+/* FVOperations.m:738 */
+"Cannot secure source for cross-filesystem move; source retained" = "Cannot secure source for cross-filesystem move; source retained";
+
+/* FVOperations.m:741 */
+"Source changed or move cancelled after copy; source retained" = "Source changed or move cancelled after copy; source retained";
+
+/* FVOperations.m:744 */
+"Cannot publish copy: %s" = "Cannot publish copy: %s";
+
+/* FVOperations.m:750 */
+"The original of “%@” is kept at %@ because its old name is now taken. Move it back yourself." = "The original of “%@” is kept at %@ because its old name is now taken. Move it back yourself.";
+
+/* FVOperations.m:760 */
+"Copy completed at %@, but source removal stopped (changed file, cancellation, or permissions). Remaining source data is at %@. Inspect both locations before cleanup." = "Copy completed at %@, but source removal stopped (changed file, cancellation, or permissions). Remaining source data is at %@. Inspect both locations before cleanup.";
+
+/* FVOperations.m:769 */
+"A temporary folder was left at %@ (%@). You can remove it." = "A temporary folder was left at %@ (%@). You can remove it.";
+
+/* FVOperations.m:798 */
+"The Trash can’t be made: %s." = "The Trash can’t be made: %s.";
+
+/* FVOperations.m:802 */
+"The Trash must be a folder of your own, and not a link." = "The Trash must be a folder of your own, and not a link.";
+
+/* FVOperations.m:870 */
+"Trash requires an absolute representable path" = "Trash requires an absolute representable path";
+
+/* FVOperations.m:875 */
+"Source or Trash filesystem is unavailable" = "Source or Trash filesystem is unavailable";
+
+/* FVOperations.m:877 */
+"Trash unavailable on this filesystem. No file was deleted; per-volume Trash is not implemented." = "Trash unavailable on this filesystem. No file was deleted; per-volume Trash is not implemented.";
+
+/* FVOperations.m:883 */
+"Cannot trash Trash or one of its ancestors/items" = "Cannot trash Trash or one of its ancestors/items";
+
+/* FVOperations.m:887 */
+"Trash failed: %s. Source retained." = "Trash failed: %s. Source retained.";
+
+/* FVOperations.m:926 */
+"“%@” is no longer there." = "“%@” is no longer there.";
+
+/* FVOperations.m:931 */
+"You can’t change the owner or group of “%@”." = "You can’t change the owner or group of “%@”.";
+
+/* FVOperations.m:932 */
+"The owner of “%@” couldn’t be changed: %s." = "The owner of “%@” couldn’t be changed: %s.";
+
+/* FVOperations.m:939 */
+"A symbolic link’s permissions can’t be changed." = "A symbolic link’s permissions can’t be changed.";
+
+/* FVOperations.m:942 */
+"You can’t change the permissions of “%@”." = "You can’t change the permissions of “%@”.";
+
+/* FVOperations.m:943 */
+"The permissions of “%@” couldn’t be changed: %s." = "The permissions of “%@” couldn’t be changed: %s.";
+
+/* FVOperations.m:955 */
+"Undo target is unavailable" = "Undo target is unavailable";
+
+/* FVOperations.m:958 */
+"Undo refused: the item changed since the operation" = "Undo refused: the item changed since the operation";
+
+/* FVOperations.m:965 */
+"Undo failed without overwriting anything: %s" = "Undo failed without overwriting anything: %s";
+
+/* FVOperations.m:975 */
+"Undo stopped; inspect retained item at %@" = "Undo stopped; inspect retained item at %@";
+
+/* FVOperations.m:976 */
+"Undo refused: item changed or folder is no longer empty" = "Undo refused: item changed or folder is no longer empty";
+
+/* FVOperations.m:1030 */
+"The name can’t be used on this file system." = "The name can’t be used on this file system.";
+
+/* FVOperations.m:1074 */
+"The item or the one it would replace changed before it could be handled." = "The item or the one it would replace changed before it could be handled.";
+
+/* FVOperations.m:1080 */
+"Source and destination are the same file." = "Source and destination are the same file.";
+
+/* FVOperations.m:1126 */
+"The item there now couldn’t be moved to the Trash, so nothing was replaced." = "The item there now couldn’t be moved to the Trash, so nothing was replaced.";
+
+/* FVOperations.m:1135 */
+"Workspace replaced item" = "Workspace replaced item";
+
+/* FVOperations.m:1138 */
+"The existing item couldn’t be set aside, so nothing was replaced." = "The existing item couldn’t be set aside, so nothing was replaced.";
+
+/* FVOperations.m:1143 */
+"The replaced “%@” is kept as “%@” in %@. Folders aren’t merged; remove it when you no longer need it." = "The replaced “%@” is kept as “%@” in %@. Folders aren’t merged; remove it when you no longer need it.";
+
+/* FVPanels.m:90 */
+"%llu byte" = "%llu byte";
+
+/* FVPanels.m:90 */
+"%llu bytes" = "%llu bytes";
+
+/* FVPanels.m:222 */
+"Processes" = "Processes";
+
+/* FVPanels.m:262 */
+"Copying %@ to %@" = "Copying %@ to %@";
+
+/* FVPanels.m:264 */
+"Moving %@ to %@" = "Moving %@ to %@";
+
+/* FVPanels.m:266 */
+"Restoring %@ to %@" = "Restoring %@ to %@";
+
+/* FVPanels.m:268 */
+"Duplicating %@" = "Duplicating %@";
+
+/* FVPanels.m:270 */
+"Moving %@ to the Trash" = "Moving %@ to the Trash";
+
+/* FVPanels.m:272 */
+"Deleting %@" = "Deleting %@";
+
+/* FVPanels.m:300, FVPanels.m:335, FVPanels.m:573 */
+"Stop" = "Stop";
+
+/* FVPanels.m:308, FVPanels.m:344 */
+"Preparing…" = "Preparing…";
+
+/* FVPanels.m:361 */
+"%@ of %@" = "%@ of %@";
+
+/* FVPanels.m:363 */
+"%@ of %@ items" = "%@ of %@ items";
+
+/* FVPanels.m:365 */
+"%lu of %lu" = "%lu of %lu";
+
+/* FVPanels.m:378, FVWindow.m:3738, FVWindow.m:3762 */
+"Stopping…" = "Stopping…";
+
+/* FVPanels.m:380 */
+"Stopping. Items already finished stay where they are." = "Stopping. Items already finished stay where they are.";
+
+/* FVPanels.m:407 */
+"Unknown date" = "Unknown date";
+
+/* FVPanels.m:427 */
+"Folder, %lu item" = "Folder, %lu item";
+
+/* FVPanels.m:427 */
+"Folder, %lu items" = "Folder, %lu items";
+
+/* FVPanels.m:434 */
+"%@ file" = "%@ file";
+
+/* FVPanels.m:465 */
+" — newer" = " — newer";
+
+/* FVPanels.m:490 */
+"Modified %@" = "Modified %@";
+
+/* FVPanels.m:513, FVWindow.m:3597, FVWindow.m:3822 */
+"Move" = "Move";
+
+/* FVPanels.m:520 */
+"An item named “%@” already exists in “%@”." = "An item named “%@” already exists in “%@”.";
+
+/* FVPanels.m:530 */
+"Do you want to replace it with the one you’re %@?" = "Do you want to replace it with the one you’re %@?";
+
+/* FVPanels.m:531 */
+"moving" = "moving";
+
+/* FVPanels.m:531 */
+"copying" = "copying";
+
+/* FVPanels.m:542 */
+"Existing item" = "Existing item";
+
+/* FVPanels.m:547 */
+"Item you’re moving" = "Item you’re moving";
+
+/* FVPanels.m:547 */
+"Item you’re copying" = "Item you’re copying";
+
+/* FVPanels.m:555 */
+"Replace keeps the old item beside the new one, named “Workspace replaced item…”. Folders are replaced, not merged." = "Replace keeps the old item beside the new one, named “Workspace replaced item…”. Folders are replaced, not merged.";
+
+/* FVPanels.m:566 */
+"Apply to all (%lu more %@)" = "Apply to all (%lu more %@)";
+
+/* FVPanels.m:573, FVRewind.m:719 */
+"Keep Both" = "Keep Both";
+
+/* FVPanels.m:573, FVRewind.m:719 */
+"Skip" = "Skip";
+
+/* FVPanels.m:573, FVRewind.m:719 */
+"Replace" = "Replace";
+
+/* FVPanels.m:688 */
+"Recommended" = "Recommended";
+
+/* FVPanels.m:694 */
+"Other Applications" = "Other Applications";
+
+/* FVPanels.m:694 */
+"All Applications" = "All Applications";
+
+/* FVPanels.m:706 */
+".%@ files always open with %@." = ".%@ files always open with %@.";
+
+/* FVPanels.m:708 */
+"No application is saved for .%@ files." = "No application is saved for .%@ files.";
+
+/* FVPanels.m:710 */
+"A file without an extension can’t have a saved application." = "A file without an extension can’t have a saved application.";
+
+/* FVPanels.m:733 */
+"Open With" = "Open With";
+
+/* FVPanels.m:740 */
+"Choose an application to open “%@”." = "Choose an application to open “%@”.";
+
+/* FVPanels.m:774 */
+"Other…" = "Other…";
+
+/* FVPanels.m:777 */
+"Choose an application bundle that isn’t listed" = "Choose an application bundle that isn’t listed";
+
+/* FVPanels.m:785 */
+"Always open .%@ files with this application" = "Always open .%@ files with this application";
+
+/* FVPanels.m:786 */
+"Always open with this application" = "Always open with this application";
+
+/* FVPanels.m:799 */
+"Reset" = "Reset";
+
+/* FVPanels.m:802 */
+"Forget the saved application; Workspace will ask again" = "Forget the saved application; Workspace will ask again";
+
+/* FVPanels.m:807, FVRewind.m:565, FVRewind.m:595, FVRewind.m:1065, FVWindow.m:725, FVWindow.m:3654, FVWindow.m:3684 */
+"Cancel" = "Cancel";
+
+/* FVPanels.m:892 */
+"Choose an Application" = "Choose an Application";
+
+/* FVPanels.m:907 */
+"Chosen" = "Chosen";
+
+/* FVRewind.m:39 */
+"Every 15 minutes" = "Every 15 minutes";
+
+/* FVRewind.m:39 */
+"Every hour" = "Every hour";
+
+/* FVRewind.m:39 */
+"Every day" = "Every day";
+
+/* FVRewind.m:40 */
+"Every week" = "Every week";
+
+/* FVRewind.m:52 */
+"1 week" = "1 week";
+
+/* FVRewind.m:52 */
+"2 weeks" = "2 weeks";
+
+/* FVRewind.m:52 */
+"1 month" = "1 month";
+
+/* FVRewind.m:52 */
+"3 months" = "3 months";
+
+/* FVRewind.m:96 */
+"Today " = "Today ";
+
+/* FVRewind.m:98 */
+"Yesterday " = "Yesterday ";
+
+/* FVRewind.m:138 */
+"today at " = "today at ";
+
+/* FVRewind.m:140 */
+"yesterday at " = "yesterday at ";
+
+/* FVRewind.m:141 */
+"on " = "on ";
+
+/* FVRewind.m:141, FVRewind.m:706, FVRewind.m:1674 */
+" at " = " at ";
+
+/* FVRewind.m:156 */
+"%lu item" = "%lu item";
+
+/* FVRewind.m:242 */
+"Removed since" = "Removed since";
+
+/* FVRewind.m:242 */
+"Changed since" = "Changed since";
+
+/* FVRewind.m:305 */
+"Show only changes" = "Show only changes";
+
+/* FVRewind.m:476 */
+"OLDER ↑" = "OLDER ↑";
+
+/* FVRewind.m:476 */
+"NOW ↓" = "NOW ↓";
+
+/* FVRewind.m:502 */
+"Now" = "Now";
+
+/* FVRewind.m:553 */
+"back to now" = "back to now";
+
+/* FVRewind.m:561 */
+"Restore %@" = "Restore %@";
+
+/* FVRewind.m:562 */
+"1 Item" = "1 Item";
+
+/* FVRewind.m:562 */
+"%lu Items" = "%lu Items";
+
+/* FVRewind.m:678, FVWindow.m:3822 */
+"Restore" = "Restore";
+
+/* FVRewind.m:692 */
+"“%@” is in %@ now, too" = "“%@” is in %@ now, too";
+
+/* FVRewind.m:703 */
+"The one in %@ was changed %@. The one you are restoring is from %@." = "The one in %@ was changed %@. The one you are restoring is from %@.";
+
+/* FVRewind.m:705 */
+"since" = "since";
+
+/* FVRewind.m:716 */
+"Do this for every item" = "Do this for every item";
+
+/* FVRewind.m:898 */
+"the server" = "the server";
+
+/* FVRewind.m:898, FVRewind.m:920 */
+"this computer" = "this computer";
+
+/* FVRewind.m:916 */
+"Your home folder is a plain folder, not a dataset of its own, so it can't have snapshots. Homes made before NextBSD gave each person a dataset need converting on %@ first." = "Your home folder is a plain folder, not a dataset of its own, so it can't have snapshots. Homes made before NextBSD gave each person a dataset need converting on %@ first.";
+
+/* FVRewind.m:920 */
+"the directory server" = "the directory server";
+
+/* FVRewind.m:992, FVRewind.m:1122, FVRewind.m:1165, FVRewind.m:1193, FVWindow.m:1505 */
+"Snapshots" = "Snapshots";
+
+/* FVRewind.m:995 */
+"Snapshots of %@'s home" = "Snapshots of %@'s home";
+
+/* FVRewind.m:1000 */
+"Snapshots:" = "Snapshots:";
+
+/* FVRewind.m:1002 */
+"On" = "On";
+
+/* FVRewind.m:1013 */
+"How often:" = "How often:";
+
+/* FVRewind.m:1027 */
+"Keep for:" = "Keep for:";
+
+/* FVRewind.m:1032 */
+"Older snapshots are removed automatically." = "Older snapshots are removed automatically.";
+
+/* FVRewind.m:1038 */
+"After 2 days, keep one a day" = "After 2 days, keep one a day";
+
+/* FVRewind.m:1041 */
+"Take one before each system update" = "Take one before each system update";
+
+/* FVRewind.m:1044 */
+"When space runs low, remove the oldest" = "When space runs low, remove the oldest";
+
+/* FVRewind.m:1047 */
+"Snapshots are kept on %@, in your home folder's dataset." = "Snapshots are kept on %@, in your home folder's dataset.";
+
+/* FVRewind.m:1057 */
+"Take Snapshot Now" = "Take Snapshot Now";
+
+/* FVRewind.m:1072 */
+"Save Schedule" = "Save Schedule";
+
+/* FVRewind.m:1090, FVRewind.m:1199, FVRewind.m:1220 */
+"Status" = "Status";
+
+/* FVRewind.m:1094 */
+"Off" = "Off";
+
+/* FVRewind.m:1100 */
+"%d kept · %.1f MB%@" = "%d kept · %.1f MB%@";
+
+/* FVRewind.m:1101 */
+" · latest " = " · latest ";
+
+/* FVRewind.m:1126 */
+"Schedule" = "Schedule";
+
+/* FVRewind.m:1165 */
+"The schedule couldn't be saved in %@." = "The schedule couldn't be saved in %@.";
+
+/* FVRewind.m:1170 */
+"Snapshot schedule saved." = "Snapshot schedule saved.";
+
+/* FVRewind.m:1171 */
+"Scheduled snapshots are off." = "Scheduled snapshots are off.";
+
+/* FVRewind.m:1193 */
+"A snapshot couldn't be asked for in %@." = "A snapshot couldn't be asked for in %@.";
+
+/* FVRewind.m:1204 */
+"Taking a snapshot of your home folder… it appears in Rewind in under a minute." = "Taking a snapshot of your home folder… it appears in Rewind in under a minute.";
+
+/* FVRewind.m:1245 */
+"No snapshot yet: %@ hasn't taken it. It appears in Rewind once it's taken." = "No snapshot yet: %@ hasn't taken it. It appears in Rewind once it's taken.";
+
+/* FVRewind.m:1261 */
+"Snapshot taken: %@. %lu %@, %@." = "Snapshot taken: %@. %lu %@, %@.";
+
+/* FVRewind.m:1264 */
+"snapshot" = "snapshot";
+
+/* FVRewind.m:1264 */
+"snapshots" = "snapshots";
+
+/* FVRewind.m:1453 */
+"Rewind shows earlier versions of folders in your home folder." = "Rewind shows earlier versions of folders in your home folder.";
+
+/* FVRewind.m:1461 */
+"There are no snapshots of your home folder yet. Use Snapshots to turn them on, or to take one now." = "There are no snapshots of your home folder yet. Use Snapshots to turn them on, or to take one now.";
+
+/* FVRewind.m:1519, FVWindow.m:1924 */
+"File Viewer" = "File Viewer";
+
+/* FVRewind.m:1672 */
+"%@ as they were on %@ · %lu removed since, %lu changed since" = "%@ as they were on %@ · %lu removed since, %lu changed since";
+
+/* FVRewind.m:1740 */
+"Restored %@." = "Restored %@.";
+
+/* FVWindow.m:699 */
+"Go to Folder" = "Go to Folder";
+
+/* FVWindow.m:702 */
+"Go to the folder:" = "Go to the folder:";
+
+/* FVWindow.m:797, FVWindow.m:859 */
+"The folder “%@” can’t be found." = "The folder “%@” can’t be found.";
+
+/* FVWindow.m:801 */
+"No folder in “%@” starts with “%@”." = "No folder in “%@” starts with “%@”.";
+
+/* FVWindow.m:820 */
+"%@ and %lu more" = "%@ and %lu more";
+
+/* FVWindow.m:867 */
+"“%@” is a file, not a folder." = "“%@” is a file, not a folder.";
+
+/* FVWindow.m:959 */
+"Volume" = "Volume";
+
+/* FVWindow.m:960 */
+"Open in New Window" = "Open in New Window";
+
+/* FVWindow.m:979, FVWindow.m:1854, FVWindow.m:2591 */
+"Favorites" = "Favorites";
+
+/* FVWindow.m:980, FVWindow.m:2594 */
+"Remove from Favorites" = "Remove from Favorites";
+
+/* FVWindow.m:1497 */
+"Up" = "Up";
+
+/* FVWindow.m:1516 */
+"Type part of a name. Escape clears the search." = "Type part of a name. Escape clears the search.";
+
+/* FVWindow.m:1521 */
+"This Folder" = "This Folder";
+
+/* FVWindow.m:1522 */
+"Subfolders" = "Subfolders";
+
+/* FVWindow.m:1523 */
+"Search only this folder, or this folder and all its subfolders" = "Search only this folder, or this folder and all its subfolders";
+
+/* FVWindow.m:1565 */
+"Size (bytes)" = "Size (bytes)";
+
+/* FVWindow.m:1618 */
+"Locations" = "Locations";
+
+/* FVWindow.m:1637, FVWindow.m:2143, FVWindow.m:2904 */
+"Loading…" = "Loading…";
+
+/* FVWindow.m:1827 */
+"Network User" = "Network User";
+
+/* FVWindow.m:1827 */
+"Local User" = "Local User";
+
+/* FVWindow.m:1829, FVWindow.m:1830 */
+"Volumes" = "Volumes";
+
+/* FVWindow.m:1855 */
+"Domains" = "Domains";
+
+/* FVWindow.m:1927 */
+"Last Accessed" = "Last Accessed";
+
+/* FVWindow.m:1930, FVWindow.m:2258 */
+"Recents" = "Recents";
+
+/* FVWindow.m:2142 */
+"Searching filenames beneath " = "Searching filenames beneath ";
+
+/* FVWindow.m:2193 */
+"%lu items%@%@" = "%lu items%@%@";
+
+/* FVWindow.m:2194 */
+" • loading" = " • loading";
+
+/* FVWindow.m:2262 */
+"Trash" = "Trash";
+
+/* FVWindow.m:2513 */
+"Can’t Open" = "Can’t Open";
+
+/* FVWindow.m:2514 */
+"“%@” can’t be opened because it no longer exists." = "“%@” can’t be opened because it no longer exists.";
+
+/* FVWindow.m:2560 */
+"Opening %@…" = "Opening %@…";
+
+/* FVWindow.m:2578 */
+"Cannot open %@ with %@." = "Cannot open %@ with %@.";
+
+/* FVWindow.m:2592 */
+"“%@” can’t be found." = "“%@” can’t be found.";
+
+/* FVWindow.m:2593 */
+"The folder was moved or deleted, or is on a disk that isn’t connected." = "The folder was moved or deleted, or is on a disk that isn’t connected.";
+
+/* FVWindow.m:2869 */
+"%lu items • %lu selected%@%@" = "%lu items • %lu selected%@%@";
+
+/* FVWindow.m:2873 */
+" • Search root: " = " • Search root: ";
+
+/* FVWindow.m:2898 */
+"Waiting for input…" = "Waiting for input…";
+
+/* FVWindow.m:2900 */
+"Launching application…" = "Launching application…";
+
+/* FVWindow.m:2902 */
+"Working…" = "Working…";
+
+/* FVWindow.m:2904 */
+"Searching…" = "Searching…";
+
+/* FVWindow.m:2906 */
+"Generating thumbnails…" = "Generating thumbnails…";
+
+/* FVWindow.m:3212 */
+"A name can’t be empty, contain “/”, or be “.” or “..”." = "A name can’t be empty, contain “/”, or be “.” or “..”.";
+
+/* FVWindow.m:3216 */
+"The name “%@” is already taken. Choose a different name." = "The name “%@” is already taken. Choose a different name.";
+
+/* FVWindow.m:3219 */
+"Wait for the current operation to finish, then press Return again." = "Wait for the current operation to finish, then press Return again.";
+
+/* FVWindow.m:3471 */
+" alias" = " alias";
+
+/* FVWindow.m:3480 */
+"Can’t Make Alias" = "Can’t Make Alias";
+
+/* FVWindow.m:3481 */
+"An alias of “%@” can’t be made here: %s." = "An alias of “%@” can’t be made here: %s.";
+
+/* FVWindow.m:3549 */
+"Cut: files remain in place until a successful Paste move" = "Cut: files remain in place until a successful Paste move";
+
+/* FVWindow.m:3592 */
+"Move To" = "Move To";
+
+/* FVWindow.m:3594 */
+"Folder:" = "Folder:";
+
+/* FVWindow.m:3637, FVWindow.m:3684 */
+"This can’t be undone." = "This can’t be undone.";
+
+/* FVWindow.m:3639 */
+"Delete “%@” permanently?" = "Delete “%@” permanently?";
+
+/* FVWindow.m:3643 */
+"Delete %lu items permanently?" = "Delete %lu items permanently?";
+
+/* FVWindow.m:3649, FVWindow.m:3851 */
+"and %lu more" = "and %lu more";
+
+/* FVWindow.m:3654, FVWindow.m:3823 */
+"Delete Permanently" = "Delete Permanently";
+
+/* FVWindow.m:3654 */
+"Delete" = "Delete";
+
+/* FVWindow.m:3679 */
+"Delete “%@” in the Trash permanently?" = "Delete “%@” in the Trash permanently?";
+
+/* FVWindow.m:3681 */
+"Delete the %lu items in the Trash permanently?" = "Delete the %lu items in the Trash permanently?";
+
+/* FVWindow.m:3684, FVWindow.m:3684 */
+"Empty Trash" = "Empty Trash";
+
+/* FVWindow.m:3704 */
+"Can’t Paste" = "Can’t Paste";
+
+/* FVWindow.m:3704 */
+"The copied items can’t be pasted here." = "The copied items can’t be pasted here.";
+
+/* FVWindow.m:3714 */
+"Copying…" = "Copying…";
+
+/* FVWindow.m:3714 */
+"Moving…" = "Moving…";
+
+/* FVWindow.m:3714 */
+"Deleting…" = "Deleting…";
+
+/* FVWindow.m:3715 */
+"Restoring…" = "Restoring…";
+
+/* FVWindow.m:3716 */
+"Duplicating…" = "Duplicating…";
+
+/* FVWindow.m:3717 */
+"Moving to Trash…" = "Moving to Trash…";
+
+/* FVWindow.m:3717 */
+"Renaming…" = "Renaming…";
+
+/* FVWindow.m:3718 */
+"Creating folder…" = "Creating folder…";
+
+/* FVWindow.m:3745 */
+"Counting “%@”…" = "Counting “%@”…";
+
+/* FVWindow.m:3748 */
+"%@ “%@” (%lu of %lu)…" = "%@ “%@” (%lu of %lu)…";
+
+/* FVWindow.m:3764 */
+"Stopping; items already finished stay where they are." = "Stopping; items already finished stay where they are.";
+
+/* FVWindow.m:3817 */
+"copied" = "copied";
+
+/* FVWindow.m:3817 */
+"moved" = "moved";
+
+/* FVWindow.m:3817 */
+"duplicated" = "duplicated";
+
+/* FVWindow.m:3818 */
+"restored" = "restored";
+
+/* FVWindow.m:3819 */
+"moved to the Trash" = "moved to the Trash";
+
+/* FVWindow.m:3819 */
+"deleted" = "deleted";
+
+/* FVWindow.m:3819 */
+"renamed" = "renamed";
+
+/* FVWindow.m:3820 */
+"created" = "created";
+
+/* FVWindow.m:3820 */
+"put back" = "put back";
+
+/* FVWindow.m:3824 */
+"Undo" = "Undo";
+
+/* FVWindow.m:3825 */
+"handled" = "handled";
+
+/* FVWindow.m:3832 */
+"“%@” couldn’t be %@." = "“%@” couldn’t be %@.";
+
+/* FVWindow.m:3839 */
+"%lu items couldn’t be %@." = "%lu items couldn’t be %@.";
+
+/* FVWindow.m:3855 */
+"Finished, with something to check." = "Finished, with something to check.";
+
+/* FVWindow.m:3897 */
+"Undoing…" = "Undoing…";
+
+/* FVWindow.m:3916 */
+"Stopped loading." = "Stopped loading.";
+
+/* FVWindow.m:4352 */
+" • %.1f GiB available" = " • %.1f GiB available";

@@ -61,11 +61,11 @@ FVExtras (void)
 {
   return [NSArray arrayWithObjects:
       [NSArray arrayWithObjects:@"org.nextbsd.dockextra.wifi", @"WLAN", nil],
-      [NSArray arrayWithObjects:@"org.nextbsd.dockextra.bluetooth", @"Bluetooth", nil],
-      [NSArray arrayWithObjects:@"org.nextbsd.dockextra.battery", @"Battery", nil],
-      [NSArray arrayWithObjects:@"org.nextbsd.dockextra.sound", @"Sound", nil],
-      [NSArray arrayWithObjects:@"org.nextbsd.dockextra.input", @"Input source", nil],
-      [NSArray arrayWithObjects:@"org.nextbsd.dockextra.clock", @"Clock", nil], nil];
+      [NSArray arrayWithObjects:@"org.nextbsd.dockextra.bluetooth", NSLocalizedString(@"Bluetooth", nil), nil],
+      [NSArray arrayWithObjects:@"org.nextbsd.dockextra.battery", NSLocalizedString(@"Battery", nil), nil],
+      [NSArray arrayWithObjects:@"org.nextbsd.dockextra.sound", NSLocalizedString(@"Sound", nil), nil],
+      [NSArray arrayWithObjects:@"org.nextbsd.dockextra.input", NSLocalizedString(@"Input source", nil), nil],
+      [NSArray arrayWithObjects:@"org.nextbsd.dockextra.clock", NSLocalizedString(@"Clock", nil), nil], nil];
 }
 
 static NSTextField *
@@ -158,20 +158,20 @@ FVDockLabel (NSRect frame, NSString *text)
   CGFloat tick = 14; /* a slider's end labels, in the 10-point font */
 
   NSTextField *label = FVDockLabel (NSMakeRect (FVBoxInset, y, labelWidth, FVFieldHeight),
-                                    @"Size:");
+                                    NSLocalizedString(@"Size:", nil));
   [label setAlignment:NSRightTextAlignment];
   [view addSubview:label];
   sizeSlider = [self sliderWithFrame:NSMakeRect (x, y, width, FVFieldHeight) min:0.5 max:1.5];
-  NSTextField *smallLabel = FVDockLabel (NSMakeRect (x, y - tick, 60, tick), @"Small");
+  NSTextField *smallLabel = FVDockLabel (NSMakeRect (x, y - tick, 60, tick), NSLocalizedString(@"Small", nil));
   [smallLabel setFont:[NSFont systemFontOfSize:10]];
   [view addSubview:smallLabel];
-  NSTextField *large = FVDockLabel (NSMakeRect (x + width - 60, y - tick, 60, tick), @"Large");
+  NSTextField *large = FVDockLabel (NSMakeRect (x + width - 60, y - tick, 60, tick), NSLocalizedString(@"Large", nil));
   [large setFont:[NSFont systemFontOfSize:10]];
   [large setAlignment:NSRightTextAlignment];
   [view addSubview:large];
 
   y -= tick + FVStackGap + FVFieldHeight;
-  magnifyCheckbox = [self checkboxWithTitle:@"Magnification:"
+  magnifyCheckbox = [self checkboxWithTitle:NSLocalizedString(@"Magnification:", nil)
                                       frame:NSMakeRect (FVBoxInset, y + 2, labelWidth,
                                                         FVCheckHeight)
                                      action:@selector (choose:)];
@@ -181,46 +181,46 @@ FVDockLabel (NSRect frame, NSString *text)
   /* The two sizes back to the Dock's own; magnification stays on or off. */
   y -= FVStackGap + FVButtonHeight;
   resetButton = [[NSButton alloc] initWithFrame:NSMakeRect (x, y, 160, FVButtonHeight)];
-  [resetButton setTitle:@"Restore Defaults"];
+  [resetButton setTitle:NSLocalizedString(@"Restore Defaults", nil)];
   [resetButton setTarget:self];
   [resetButton setAction:@selector (restoreSizes:)];
   [view addSubview:resetButton];
 
   y -= FVGroupGap + FVFieldHeight;
-  label = FVDockLabel (NSMakeRect (FVBoxInset, y, labelWidth, FVFieldHeight), @"Dots:");
+  label = FVDockLabel (NSMakeRect (FVBoxInset, y, labelWidth, FVFieldHeight), NSLocalizedString(@"Dots:", nil));
   [label setAlignment:NSRightTextAlignment];
   [view addSubview:label];
   dotsPopUp = [[NSPopUpButton alloc] initWithFrame:NSMakeRect (x, y, width, FVFieldHeight)
                                          pullsDown:NO];
-  [dotsPopUp addItemWithTitle:@"Under open applications"];
-  [dotsPopUp addItemWithTitle:@"Under applications not open"];
+  [dotsPopUp addItemWithTitle:NSLocalizedString(@"Under open applications", nil)];
+  [dotsPopUp addItemWithTitle:NSLocalizedString(@"Under applications not open", nil)];
   [dotsPopUp setTarget:self];
   [dotsPopUp setAction:@selector (choose:)];
   [view addSubview:dotsPopUp];
 
   y -= FVStackGap + FVCheckHeight;
-  bounceLaunchCheckbox = [self checkboxWithTitle:@"Animate opening applications"
+  bounceLaunchCheckbox = [self checkboxWithTitle:NSLocalizedString(@"Animate opening applications", nil)
                                            frame:NSMakeRect (x, y, width, FVCheckHeight)
                                           action:@selector (choose:)];
   y -= FVCheckSpacing;
-  bounceAttentionCheckbox = [self checkboxWithTitle:@"Bounce when an application needs attention"
+  bounceAttentionCheckbox = [self checkboxWithTitle:NSLocalizedString(@"Bounce when an application needs attention", nil)
                                               frame:NSMakeRect (x, y, width, FVCheckHeight)
                                              action:@selector (choose:)];
   y -= FVCheckSpacing;
-  singleClickCheckbox = [self checkboxWithTitle:@"Open applications with a single click"
+  singleClickCheckbox = [self checkboxWithTitle:NSLocalizedString(@"Open applications with a single click", nil)
                                           frame:NSMakeRect (x, y, width, FVCheckHeight)
                                          action:@selector (choose:)];
 
   /* Status extras: in the Dock, or in the menu bar in the Mac menu style. */
   y -= FVGroupGap + FVFieldHeight;
   NSTextField *heading = FVDockLabel (NSMakeRect (FVBoxInset, y, 300, FVFieldHeight),
-                                      @"Status extras");
+                                      NSLocalizedString(@"Status extras", nil));
   [heading setFont:[NSFont boldSystemFontOfSize:0]];
   [view addSubview:heading];
   y -= FVFieldHeight;
   [view addSubview:FVDockLabel (NSMakeRect (FVBoxInset, y, NSWidth (frame) - 2 * FVBoxInset,
                                             FVFieldHeight),
-                                @"Show in the Dock or menu bar:")];
+                                NSLocalizedString(@"Show in the Dock or menu bar:", nil))];
   y -= FVLabelGap;
   extraCheckboxes = [[NSMutableArray alloc] init];
   NSArray *extras = FVExtras ();

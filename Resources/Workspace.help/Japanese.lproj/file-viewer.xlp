@@ -1,0 +1,24 @@
+<p>Workspace は NextBSD のファイルマネージャです。ファイルビューアのウインドウは 1 つのフォルダを表示します。左に場所の一覧、ファイルの上にフォルダのパス、下にステータス行があります。</p>
+<aside>
+  <h2>キーボードで</h2>
+  <table>
+    <tr><td><kbd>⌘N</kbd></td><td>新規ウインドウ</td></tr>
+    <tr><td><kbd>⌘[</kbd> <kbd>⌘]</kbd></td><td>戻る、進む</td></tr>
+    <tr><td><kbd>⌘U</kbd></td><td>親フォルダ</td></tr>
+    <tr><td><kbd>⌘G</kbd></td><td>パスを指定してフォルダへ移動</td></tr>
+    <tr><td><kbd>⌘F</kbd></td><td>検索</td></tr>
+    <tr><td><kbd>⌘W</kbd></td><td>ウインドウを閉じる</td></tr>
+  </table>
+  <tip>メニューのショートカットには Command キーを使います。PC のキーボードではスタート (Windows) キーです。</tip>
+  <related>
+    <ref id="moving-around">フォルダの移動</ref>
+    <ref id="locations">場所の一覧</ref>
+    <ref book="NextBSD" id="file-viewer">NextBSD ヘルプのファイルビューア</ref>
+  </related>
+</aside>
+<legendfig src="file-viewer.png" width="440">
+  <legend x="110" y="84"><b>場所の一覧</b>: ホームフォルダとその中のフォルダ、お気に入り、ドメイン、ディスク。</legend>
+  <legend x="600" y="88">フォルダの<b>パス</b>。一部をクリックすると、そこへ移動します。</legend>
+  <legend x="700" y="46"><b>検索欄</b>で、このフォルダの中か、その中のすべてのフォルダから名前を探します。</legend>
+  <legend x="300" y="641"><b>ステータス行</b>には、項目の数と選択しているものが表示されます。</legend>
+</legendfig>
